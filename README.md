@@ -16,7 +16,8 @@ Project-only skills stay in each project's `.agents/skills`.
 1. Edit `skills/<name>/SKILL.md` or `AGENTS.md`.
 2. Run `powershell -ExecutionPolicy Bypass -File scripts\install.ps1` (adds new skills, re-copies `AGENTS.md`).
 3. Run `powershell -ExecutionPolicy Bypass -File scripts\check-drift.ps1` (exit 0 = all tools in sync).
-4. Commit, add a `CHANGELOG.md` line, tag `vX.Y.Z`.
+4. Commit, tag `vX.Y.Z`, push with `git push --follow-tags`. History lives in git and GitHub Releases.
+5. On another machine: `git clone`, then run step 2.
 
 Skill edits reach every tool at once through the junctions. `AGENTS.md` edits need step 2 for Codex and Antigravity.
 
