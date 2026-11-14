@@ -1,0 +1,4 @@
+interface:
+  display_name: "GitHub Safe Push"
+  short_description: "Run CI locally before commit and push"
+  default_prompt: "Use $github-safe-push to prepare this repo for a safe GitHub push and verify Actions."

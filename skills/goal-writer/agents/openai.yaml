@@ -1,0 +1,4 @@
+interface:
+  display_name: "Goal Writer"
+  short_description: "Draft review-ready Codex /goal prompts"
+  default_prompt: "Use $goal-writer to turn this rough task into a review-ready /goal prompt."
