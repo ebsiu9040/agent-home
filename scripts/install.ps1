@@ -47,6 +47,11 @@ foreach ($t in $SkillTargets) {
   }
 }
 
+# 1b. Links to skills that were deleted from this repo.
+foreach ($t in $SkillTargets) {
+  foreach ($stale in (Get-StaleLinks $t.Dir)) { Remove-Junction $stale; $changes++ }
+}
+
 # 2. Old copies of the same skills in legacy folders.
 foreach ($dir in $LegacyDirs) {
   if (-not (Test-Path -LiteralPath $dir)) { continue }

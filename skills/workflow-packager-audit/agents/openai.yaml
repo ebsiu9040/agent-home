@@ -1,4 +1,0 @@
-interface:
-  display_name: "Workflow Packager Audit"
-  short_description: "Audit workflows before packaging"
-  default_prompt: "Use $workflow-packager-audit to audit my recent work for repeatable workflows before creating any skills, agents, or automations."

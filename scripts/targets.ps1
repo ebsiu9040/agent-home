@@ -36,6 +36,17 @@ function Get-JunctionTarget([string]$Path) {
   return (@($item.Target)[0]) -replace '^\\\\\?\\', ''
 }
 
+# Junctions in a tool folder that point into this repo's skills/ but whose skill no longer exists.
+function Get-StaleLinks([string]$Dir) {
+  if (-not (Test-Path -LiteralPath $Dir)) { return @() }
+  $prefix = $SkillsRoot.TrimEnd('\') + '\'
+  return @(Get-ChildItem -LiteralPath $Dir -Force -Directory | ForEach-Object {
+    $target = Get-JunctionTarget $_.FullName
+    if ($target -and $target.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase) -and
+        -not (Test-Path -LiteralPath (Join-Path $target 'SKILL.md'))) { $_.FullName }
+  })
+}
+
 function Get-Sha([string]$Path) {
   return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash
 }

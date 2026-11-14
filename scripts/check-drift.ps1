@@ -16,6 +16,10 @@ foreach ($t in $SkillTargets) {
   }
 }
 
+foreach ($t in $SkillTargets) {
+  foreach ($stale in (Get-StaleLinks $t.Dir)) { $problems.Add("stale    $($t.Tool): $stale points to a deleted skill") }
+}
+
 foreach ($dir in $LegacyDirs) {
   foreach ($name in $SkillNames) {
     $old = Join-Path $dir $name
