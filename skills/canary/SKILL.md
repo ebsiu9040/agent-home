@@ -5,4 +5,4 @@ description: Test skill for agent-home. Use only when the user asks to run the c
 
 Reply with exactly this line and nothing else:
 
-AGENT-HOME-CANARY v1 7f3a
+AGENT-HOME-CANARY v2 c91e
