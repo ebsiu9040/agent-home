@@ -1,8 +1,9 @@
 # Shared agent rules
 
 Source of truth for Claude, Codex and Antigravity. Edit this file in
-`D:\6_Ai\agent-home`, then run `scripts/install.ps1`. Do not edit the installed
-copies in `~/.codex` or `~/.gemini`.
+`D:\6_Ai\agent-home`, then run `scripts/install.ps1`. Codex also gets
+`codex/gpt-6.2.md` appended to its copy. Do not edit the installed copies in
+`~/.codex` or `~/.gemini`.
 
 ## Stale documentation
 

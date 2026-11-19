@@ -2,6 +2,7 @@
 $RepoRoot   = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $SkillsRoot = Join-Path $RepoRoot 'skills'
 $RulesFile  = Join-Path $RepoRoot 'AGENTS.md'
+$CodexRulesFile = Join-Path $RepoRoot 'codex\gpt-6.2.md'
 $U = $env:USERPROFILE
 
 # Folders where each tool looks for user skills. One junction per skill goes here.
@@ -11,10 +12,12 @@ $SkillTargets = @(
   @{ Tool = 'antigravity'; Dir = Join-Path $U '.gemini\config\skills' }
 )
 
-# Global rule files. 'import' writes an @import line; 'copy' writes a byte copy.
+# Global rule files. 'import' writes an @import line; 'copy' writes a byte copy;
+# 'concat' writes AGENTS.md followed by the target's Extra file (see Get-ConcatText).
+# Codex reads only one global AGENTS.md, so its extra rules must live in the same file.
 $RuleTargets = @(
   @{ Tool = 'claude';      Path = Join-Path $U '.claude\CLAUDE.md';         Mode = 'import' },
-  @{ Tool = 'codex';       Path = Join-Path $U '.codex\AGENTS.md';          Mode = 'copy' },
+  @{ Tool = 'codex';       Path = Join-Path $U '.codex\AGENTS.md';          Mode = 'concat'; Extra = $CodexRulesFile },
   @{ Tool = 'antigravity'; Path = Join-Path $U '.gemini\config\AGENTS.md';  Mode = 'copy' }
 )
 $ClaudeImportLine = '@' + ($RulesFile -replace '\\', '/')
@@ -49,4 +52,23 @@ function Get-StaleLinks([string]$Dir) {
 
 function Get-Sha([string]$Path) {
   return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash
+}
+
+# Text of a 'concat' rule file: each part with LF line endings and no trailing
+# newlines, parts joined by one blank line, one final newline. install.ps1 writes
+# this text and check-drift.ps1 compares against it, so both must use this function.
+function Get-ConcatText([string[]]$Paths) {
+  $parts = foreach ($p in $Paths) {
+    ([IO.File]::ReadAllText($p, [Text.Encoding]::UTF8) -replace "`r`n", "`n").TrimEnd("`n")
+  }
+  return ($parts -join "`n`n") + "`n"
+}
+
+$Utf8NoBom = New-Object Text.UTF8Encoding($false)
+
+# SHA256 of text as it is written to disk (UTF-8 without BOM), comparable to Get-Sha.
+function Get-TextSha([string]$Text) {
+  $sha = [Security.Cryptography.SHA256]::Create()
+  try { $bytes = $sha.ComputeHash($Utf8NoBom.GetBytes($Text)) } finally { $sha.Dispose() }
+  return ([BitConverter]::ToString($bytes) -replace '-', '')
 }

@@ -35,6 +35,10 @@ foreach ($r in $RuleTargets) {
   if (-not (Test-Path -LiteralPath $r.Path)) { $problems.Add("missing  rules $($r.Tool): $($r.Path)"); continue }
   if ($r.Mode -eq 'import') {
     if ([IO.File]::ReadAllText($r.Path) -ne ($ClaudeImportLine + "`n")) { $problems.Add("rules    $($r.Tool): $($r.Path) is not the import line") }
+  } elseif ($r.Mode -eq 'concat') {
+    if ((Get-Sha $r.Path) -ne (Get-TextSha (Get-ConcatText @($RulesFile, $r.Extra)))) {
+      $problems.Add("rules    $($r.Tool): $($r.Path) differs from AGENTS.md + $(Split-Path $r.Extra -Leaf)")
+    }
   } elseif ((Get-Sha $r.Path) -ne (Get-Sha $RulesFile)) {
     $problems.Add("rules    $($r.Tool): $($r.Path) differs from AGENTS.md")
   }

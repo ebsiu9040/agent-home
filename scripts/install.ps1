@@ -68,7 +68,7 @@ foreach ($name in $SkillNames) {
   if (Test-Path -LiteralPath $old) { Move-ToBackup $old "claude-commands\$name.md"; $changes++ }
 }
 
-# 3. Global rules.
+# 3. Global rules (modes are described in targets.ps1).
 foreach ($r in $RuleTargets) {
   $parent = Split-Path $r.Path
   if (-not (Test-Path -LiteralPath $parent)) {
@@ -82,6 +82,12 @@ foreach ($r in $RuleTargets) {
     if ($null -ne $have) { Move-ToBackup $r.Path "$($r.Tool)-rules\$(Split-Path $r.Path -Leaf)" }
     Say "write   $($r.Path) ($ClaudeImportLine)"
     if (-not $DryRun) { [IO.File]::WriteAllText($r.Path, $want, (New-Object Text.UTF8Encoding($false))) }
+  } elseif ($r.Mode -eq 'concat') {
+    $want = Get-ConcatText @($RulesFile, $r.Extra)
+    if ((Test-Path -LiteralPath $r.Path) -and ((Get-Sha $r.Path) -eq (Get-TextSha $want))) { continue }
+    if (Test-Path -LiteralPath $r.Path) { Move-ToBackup $r.Path "$($r.Tool)-rules\$(Split-Path $r.Path -Leaf)" }
+    Say "concat  $RulesFile + $($r.Extra) -> $($r.Path)"
+    if (-not $DryRun) { [IO.File]::WriteAllText($r.Path, $want, $Utf8NoBom) }
   } else {
     if ((Test-Path -LiteralPath $r.Path) -and ((Get-Sha $r.Path) -eq (Get-Sha $RulesFile))) { continue }
     if (Test-Path -LiteralPath $r.Path) { Move-ToBackup $r.Path "$($r.Tool)-rules\$(Split-Path $r.Path -Leaf)" }
