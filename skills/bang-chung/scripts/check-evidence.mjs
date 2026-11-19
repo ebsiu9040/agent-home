@@ -6,6 +6,7 @@
 //   must contain the fragment's text. --offline skips the network checks.
 // Exit 0 when nothing FAILs. WARN lines (text not in the static HTML) need a browser check.
 import { readFile, access } from 'node:fs/promises';
+import { realpathSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -63,11 +64,17 @@ const checkImage = async (src, baseDir) => {
 const checkLink = async (url, fetchImpl, timeoutMs) => {
     const frag = parseTextFragment(url);
     const pageUrl = url.split('#')[0];
+    const get = (headers) => fetchImpl(pageUrl, { redirect: 'follow', headers, signal: AbortSignal.timeout(timeoutMs) });
     let res;
     try {
-        res = await fetchImpl(pageUrl, { redirect: 'follow', headers: HEADERS, signal: AbortSignal.timeout(timeoutMs) });
-    } catch (error) {
-        return { kind: 'link', target: url, status: 'FAIL', note: 'request failed: ' + error.message };
+        res = await get(HEADERS);
+    } catch {
+        // Some sites (otexts.com) close the socket for the full Chrome user agent but answer a short one.
+        try {
+            res = await get({ ...HEADERS, 'user-agent': 'Mozilla/5.0' });
+        } catch (error) {
+            return { kind: 'link', target: url, status: 'FAIL', note: 'request failed: ' + error.message };
+        }
     }
     if ([401, 403, 429].includes(res.status)) {
         return { kind: 'link', target: url, status: 'WARN', note: 'HTTP ' + res.status + ': the site blocks scripts. Open the link in a browser and confirm the text is highlighted.' };
@@ -104,4 +111,6 @@ const main = async () => {
     process.exit(r.fail > 0 ? 1 : 0);
 };
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();
+// Resolve links first: ~/.claude/skills is a junction into agent-home, and import.meta.url holds the real path.
+const isMain = () => { try { return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href; } catch { return false; } };
+if (isMain()) main();

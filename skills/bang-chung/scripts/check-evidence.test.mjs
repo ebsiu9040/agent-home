@@ -12,6 +12,11 @@ const withServer = async (fn) => {
     const server = http.createServer((req, res) => {
         if (req.url === '/page') { res.writeHead(200, { 'content-type': 'text/html' }); res.end(PAGE); return; }
         if (req.url === '/blocked') { res.writeHead(403); res.end('no'); return; }
+        // Like otexts.com: drop the connection for the full Chrome user agent.
+        if (req.url === '/picky') {
+            if (/Chrome/.test(req.headers['user-agent'] ?? '')) { req.socket.destroy(); return; }
+            res.writeHead(200, { 'content-type': 'text/html' }); res.end(PAGE); return;
+        }
         res.writeHead(404); res.end('missing');
     });
     await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -69,6 +74,15 @@ test('404 fails, 403 warns, absolute image path fails', async () => {
         const r = await checkMarkdown(file);
         assert.equal(r.fail, 2);
         assert.equal(r.warn, 1);
+    });
+});
+
+test('a site that drops the Chrome user agent is retried with a short one', async () => {
+    await withServer(async (base) => {
+        const file = await makeDoc('[src](' + base + '/picky#:~:text=converted%20to%20production%20stores)\n');
+        const r = await checkMarkdown(file);
+        assert.equal(r.fail, 0);
+        assert.equal(r.ok, 1);
     });
 });
 
