@@ -21,6 +21,11 @@ When a repository's documentation and its existing code disagree, follow the con
 
 - If the user asks a yes/no question, answer "Có"/"Không" (or "Yes"/"No") on the first line. Add detail only if the user asks.
 
+## Plain words
+
+- The user is not a programmer by trade. Avoid programmer jargon in replies, plans and step lists. Say what the thing does in plain words: "tạo dữ liệu giả", not "chạy seed".
+- If a technical word cannot be avoided (a file, command or metric name), keep it in backticks and explain it in plain words the first time it appears.
+
 ## Task scope and completion
 
 - Read the relevant project instructions and task entrypoints, then expand to
