@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hệ thống skill trong agent-home</title>
+<style>
+  :root {
+    --bg: #ffffff; --text: #1f1f1f; --muted: #5f5f5f; --line: #b9b9ae;
+    --rule: #e4e4dc; --accent: #2b74d6; --accent-tint: rgba(43,116,214,0.12);
+    --code-bg: #f3f2ee; --head-bg: #f7f6f2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1c; --text: #ecebe6; --muted: #a9a8a1; --line: #77766e;
+      --rule: #3a3a36; --accent: #6aa5f0; --accent-tint: rgba(106,165,240,0.16);
+      --code-bg: #2b2b28; --head-bg: #262624;
+    }
+  }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 21px; margin: 40px 0 8px; padding-top: 8px; border-top: 1px solid var(--rule); }
+  .meta { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+  nav { background: var(--head-bg); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 20px; }
+  nav ol { margin: 4px 0; padding-left: 20px; }
+  a { color: var(--accent); }
+  code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 0.92em; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 15px; }
+  th, td { border: 1px solid var(--rule); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--head-bg); }
+  blockquote { margin: 12px 0; padding: 8px 16px; border-left: 3px solid var(--accent); background: var(--head-bg); }
+  figure { margin: 16px 0; }
+  figcaption { color: var(--muted); font-size: 14px; text-align: center; margin-top: 4px; }
+  svg { width: 100%; height: auto; display: block; }
+  .no { font-weight: 600; }
+  .muted { color: var(--muted); }
+</style>
+</head>
+
+<body>
+<main>
+<h1>Hệ thống skill trong agent-home</h1>
+<div class="meta">Cập nhật 28/11/2026 · 17 skill trong <code>D:\6_Ai\agent-home\skills</code></div>
+
+<nav>
+<strong>Mục lục</strong>
+<ol>
+  <li><a href="#la-gi">Skill là gì</a></li>
+  <li><a href="#mot-cho">Một chỗ cất, ba công cụ dùng</a></li>
+  <li><a href="#khoa">Ai được chạy skill</a></li>
+  <li><a href="#nhom">Năm nhóm skill theo việc</a></li>
+  <li><a href="#ngay-lam-viec">Một việc dùng skill thế nào</a></li>
+  <li><a href="#teach">Skill dùng skill: trường hợp teach</a></li>
+  <li><a href="#sua">Thêm hoặc sửa skill</a></li>
+  <li><a href="#kiem-chung">Đã kiểm chứng và chưa kiểm chứng</a></li>
+</ol>
+</nav>
+
+<h2 id="la-gi">Skill là gì</h2>
+<p>Skill là một tờ hướng dẫn viết sẵn cho AI. Mỗi skill là một thư mục có file <code>SKILL.md</code>. Đầu file ghi tên skill và lúc nên dùng. Phần thân ghi các bước làm.</p>
+<p>Hãy hình dung một <strong>sổ quy trình</strong> ở văn phòng. Nhân viên mới không cần nhớ hết mọi việc. Gặp việc nào, họ mở đúng trang đó ra và làm theo. Khi bạn gõ <code>/why</code>, AI mở trang <code>why</code> ra và làm đúng các bước trong đó.</p>
+<p>Nhờ skill, AI làm một việc giống nhau mỗi lần. Bạn không phải dặn lại từ đầu trong mỗi cuộc chat.</p>
+
+<h2 id="mot-cho">Một chỗ cất, ba công cụ dùng</h2>
+<p>Bạn dùng ba AI: Claude, Codex và Antigravity. Cả 17 skill chỉ nằm ở một chỗ là <code>agent-home\skills</code>. Không công cụ nào giữ bản sao riêng. Ta dựng hệ thống lên từng bước.</p>
+<figure>
+<svg viewBox="0 0 740 260" width="740" height="260" role="img" aria-label="Bước 1: một thư mục, Claude trỏ tới nó" font-size="13" font-family="Segoe UI, system-ui, sans-serif">
+  <defs><marker id="a11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+  <rect x="20" y="90" width="230" height="70" rx="8" fill="var(--accent-tint)" stroke="var(--line)"/>
+  <text x="135.0" y="120.0" text-anchor="middle" fill="var(--text)" font-weight="600">agent-home\skills</text>
+  <text x="135.0" y="138.0" text-anchor="middle" fill="var(--muted)">17 skill, bản thật duy nhất</text>
+  <rect x="480" y="20" width="240" height="60" rx="8" fill="var(--head-bg)" stroke="var(--line)"/>
+  <text x="600.0" y="45.0" text-anchor="middle" fill="var(--text)" font-weight="600">Claude</text>
+  <text x="600.0" y="63.0" text-anchor="middle" fill="var(--muted)">~\.claude\skills</text>
+  <path d="M250 125L480 50" stroke="var(--line)" stroke-width="1.5" fill="none" marker-end="url(#a11)"/>
+  <text x="400" y="68" text-anchor="middle" fill="var(--muted)" font-size="12">lối tắt</text>
+</svg>
+<figcaption>Bước 1: một thư mục, Claude trỏ tới nó</figcaption>
+</figure>
+<p>Claude có một <strong>lối tắt</strong> cho mỗi skill. Lối tắt (Windows gọi là <code>junction</code>) giống biển chỉ đường. Mở nó ra thì thấy đúng thư mục thật trong agent-home.</p>
+<figure>
+<svg viewBox="0 0 740 260" width="740" height="260" role="img" aria-label="Bước 2: thêm Codex, cũng trỏ về đúng thư mục đó" font-size="13" font-family="Segoe UI, system-ui, sans-serif">
+  <defs><marker id="a12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+  <rect x="20" y="90" width="230" height="70" rx="8" fill="var(--accent-tint)" stroke="var(--line)"/>
+  <text x="135.0" y="120.0" text-anchor="middle" fill="var(--text)" font-weight="600">agent-home\skills</text>
+  <text x="135.0" y="138.0" text-anchor="middle" fill="var(--muted)">17 skill, bản thật duy nhất</text>
+  <rect x="480" y="20" width="240" height="60" rx="8" fill="var(--head-bg)" stroke="var(--line)"/>
+  <text x="600.0" y="45.0" text-anchor="middle" fill="var(--text)" font-weight="600">Claude</text>
+  <text x="600.0" y="63.0" text-anchor="middle" fill="var(--muted)">~\.claude\skills</text>
+  <path d="M250 125L480 50" stroke="var(--line)" stroke-width="1.5" fill="none" marker-end="url(#a12)"/>
+  <text x="400" y="68" text-anchor="middle" fill="var(--muted)" font-size="12">lối tắt</text>
+  <rect x="480" y="100" width="240" height="60" rx="8" fill="var(--head-bg)" stroke="var(--line)"/>
+  <text x="600.0" y="125.0" text-anchor="middle" fill="var(--text)" font-weight="600">Codex</text>
+  <text x="600.0" y="143.0" text-anchor="middle" fill="var(--muted)">~\.agents\skills</text>
+  <path d="M250 125L480 130" stroke="var(--line)" stroke-width="1.5" fill="none" marker-end="url(#a12)"/>
+  <text x="400" y="120" text-anchor="middle" fill="var(--muted)" font-size="12">lối tắt</text>
+</svg>
+<figcaption>Bước 2: thêm Codex, cũng trỏ về đúng thư mục đó</figcaption>
+</figure>
+<p>Codex cũng có lối tắt như vậy, đặt ở thư mục <code>~\.agents\skills</code>.</p>
+<figure>
+<svg viewBox="0 0 740 260" width="740" height="260" role="img" aria-label="Bước 3: thêm Antigravity. Sửa một chỗ, cả ba thấy ngay" font-size="13" font-family="Segoe UI, system-ui, sans-serif">
+  <defs><marker id="a13" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+  <rect x="20" y="90" width="230" height="70" rx="8" fill="var(--accent-tint)" stroke="var(--line)"/>
+  <text x="135.0" y="120.0" text-anchor="middle" fill="var(--text)" font-weight="600">agent-home\skills</text>
+  <text x="135.0" y="138.0" text-anchor="middle" fill="var(--muted)">17 skill, bản thật duy nhất</text>
+  <rect x="480" y="20" width="240" height="60" rx="8" fill="var(--head-bg)" stroke="var(--line)"/>
+  <text x="600.0" y="45.0" text-anchor="middle" fill="var(--text)" font-weight="600">Claude</text>
+  <text x="600.0" y="63.0" text-anchor="middle" fill="var(--muted)">~\.claude\skills</text>
+  <path d="M250 125L480 50" stroke="var(--line)" stroke-width="1.5" fill="none" marker-end="url(#a13)"/>
+  <text x="400" y="68" text-anchor="middle" fill="var(--muted)" font-size="12">lối tắt</text>
+  <rect x="480" y="100" width="240" height="60" rx="8" fill="var(--head-bg)" stroke="var(--line)"/>
+  <text x="600.0" y="125.0" text-anchor="middle" fill="var(--text)" font-weight="600">Codex</text>
+  <text x="600.0" y="143.0" text-anchor="middle" fill="var(--muted)">~\.agents\skills</text>
+  <path d="M250 125L480 130" stroke="var(--line)" stroke-width="1.5" fill="none" marker-end="url(#a13)"/>
+  <text x="400" y="120" text-anchor="middle" fill="var(--muted)" font-size="12">lối tắt</text>
+  <rect x="480" y="180" width="240" height="60" rx="8" fill="var(--head-bg)" stroke="var(--line)"/>
+  <text x="600.0" y="205.0" text-anchor="middle" fill="var(--text)" font-weight="600">Antigravity</text>
+  <text x="600.0" y="223.0" text-anchor="middle" fill="var(--muted)">đọc skills.json</text>
+  <path d="M250 125L480 210" stroke="var(--line)" stroke-width="1.5" fill="none" marker-end="url(#a13)"/>
+  <text x="400" y="172" text-anchor="middle" fill="var(--muted)" font-size="12">file chỉ đường</text>
+</svg>
+<figcaption>Bước 3: thêm Antigravity. Sửa một chỗ, cả ba thấy ngay</figcaption>
+</figure>
+<p>Antigravity trên Windows bỏ qua lối tắt. Vì vậy nó dùng file <code>skills.json</code> ghi thẳng địa chỉ thư mục agent-home. Kết quả là cả ba công cụ cùng đọc một bản. Bạn sửa một skill ở agent-home là cả ba thấy bản mới ngay.</p>
+
+<h2 id="khoa">Ai được chạy skill</h2>
+<p>Mỗi skill có một trong hai chế độ:</p>
+<ul>
+  <li><strong>AI tự gọi được</strong>: AI đọc mô tả của skill. Khi việc bạn nhờ khớp với mô tả, AI tự mở skill ra dùng. Có 6 skill như vậy.</li>
+  <li><strong>Chỉ bạn gõ</strong>: file có dòng <code>disable-model-invocation: true</code>. AI không bao giờ tự chạy skill này. Nó chỉ chạy khi bạn gõ <code>/tên-skill</code>. Có 11 skill như vậy.</li>
+</ul>
+<p>Vì sao cần khóa? Một số skill tốn công, ví dụ <code>cli-workers</code> mở nhiều AI chạy cùng lúc. Một số skill đổi cách AI trả lời, ví dụ <code>bro</code>. Bạn không muốn AI tự bật chúng lúc bạn không cần.</p>
+
+<h2 id="nhom">Năm nhóm skill theo việc</h2>
+<table>
+<tr><th>Nhóm</th><th>Skill</th><th>Ai chạy</th><th>Dùng khi</th></tr>
+<tr><td>Hiểu đúng việc</td><td><code>restate</code></td><td>AI tự gọi được</td><td>Trước một việc mới. AI nói lại mục tiêu và hỏi &quot;mình hiểu đúng chưa&quot;.</td></tr>
+<tr><td>Hiểu đúng việc</td><td><code>deepen</code></td><td>AI tự gọi được</td><td>Việc quan trọng. AI nghĩ như chuyên gia giỏi nhất rồi viết lại yêu cầu cho sâu hơn.</td></tr>
+<tr><td>Hiểu đúng việc</td><td><code>reframe</code></td><td>Chỉ bạn gõ</td><td>Khi bạn chưa biết gọi tên vấn đề. AI dạy từ chuyên môn rồi viết lại lời mô tả.</td></tr>
+<tr><td>Hiểu code</td><td><code>how</code></td><td>Chỉ bạn gõ</td><td>Hỏi &quot;phần này chạy thế nào&quot; hoặc &quot;code này nên đặt ở đâu&quot;.</td></tr>
+<tr><td>Hiểu code</td><td><code>why</code></td><td>Chỉ bạn gõ</td><td>Hỏi &quot;vì sao làm thế này&quot;. AI đọc lịch sử commit, PR và trích nguồn.</td></tr>
+<tr><td>Hiểu code</td><td><code>teach</code></td><td>Chỉ bạn gõ</td><td>Muốn hiểu thật sự một phần việc, có hình vẽ. Hợp để ôn bảo vệ.</td></tr>
+<tr><td>Nói dễ hiểu</td><td><code>bro</code></td><td>Chỉ bạn gõ</td><td>Câu trả lời vừa rồi khó hiểu. AI nói lại bằng lời thường.</td></tr>
+<tr><td>Nói dễ hiểu</td><td><code>unslop</code></td><td>Chỉ bạn gõ</td><td>Sửa một đoạn văn cho hết &quot;giọng AI&quot;. Luật viết cho tiếng Anh.</td></tr>
+<tr><td>Nói dễ hiểu</td><td><code>ketchup</code></td><td>Chỉ bạn gõ</td><td>Quay lại sau khi vắng. AI kể những gì đã đổi và việc nào chờ bạn.</td></tr>
+<tr><td>Làm việc dài</td><td><code>show-me-your-work</code></td><td>Chỉ bạn gõ</td><td>Việc dài bạn không ngồi canh. AI ghi nhật ký: làm gì, vì sao, bằng chứng.</td></tr>
+<tr><td>Làm việc dài</td><td><code>cli-workers</code></td><td>Chỉ bạn gõ</td><td>Chia một việc lớn cho Claude và Codex làm cùng lúc qua Orca.</td></tr>
+<tr><td>Làm việc dài</td><td><code>bang-chung</code></td><td>AI tự gọi được</td><td>Trình bày quyết định, mỗi ý kèm bằng chứng kiểm tra được.</td></tr>
+<tr><td>Làm việc dài</td><td><code>retro</code></td><td>Chỉ bạn gõ</td><td>Sau một phiên làm việc. AI tìm cách sửa môi trường để lần sau làm tốt hơn.</td></tr>
+<tr><td>Làm việc dài</td><td><code>handoff</code></td><td>Chỉ bạn gõ</td><td>Chat quá dài hoặc đổi phiên. AI viết tờ bàn giao cho phiên mới.</td></tr>
+<tr><td>Tạo sản phẩm</td><td><code>frontend-design</code></td><td>AI tự gọi được</td><td>Làm trang web hoặc giao diện đẹp, không theo khuôn mẫu nhàm.</td></tr>
+<tr><td>Tạo sản phẩm</td><td><code>officecli</code></td><td>AI tự gọi được</td><td>Tạo, kiểm tra và sửa file Word, Excel, PowerPoint.</td></tr>
+<tr><td>Tạo sản phẩm</td><td><code>writing-for-agents</code></td><td>AI tự gọi được</td><td>Viết hoặc sửa skill, AGENTS.md, CLAUDE.md cho AI đọc.</td></tr>
+</table>
+<p class="muted">Ngoài 17 skill này, máy bạn còn có <code>orca-cli</code> và <code>orchestration</code>. Hai skill đó do Orca tự cài và tự cập nhật, nên không nằm trong agent-home. <code>cli-workers</code> dựa vào chúng.</p>
+
+<h2 id="ngay-lam-viec">Một việc dùng skill thế nào</h2>
+<p>Các skill khớp với ba giai đoạn của một việc. Ta dựng từng giai đoạn.</p>
+<figure>
+<svg viewBox="0 0 760 280" width="760" height="280" role="img" aria-label="Bước 1: trước khi làm, chốt cho đúng việc" font-size="13" font-family="Segoe UI, system-ui, sans-serif">
+  <defs><marker id="a21" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+  <text x="125" y="30" text-anchor="middle" fill="var(--text)" font-weight="600" font-size="14">Trước khi làm</text>
+  <rect x="20" y="45" width="210" height="58" rx="8" fill="var(--accent-tint)" stroke="var(--line)"/>
+  <text x="125.0" y="69.0" text-anchor="middle" fill="var(--text)" font-weight="600">restate</text>
+  <text x="125.0" y="87.0" text-anchor="middle" fill="var(--muted)">nói lại xem hiểu đúng chưa</text>
+  <rect x="20" y="120" width="210" height="58" rx="8" fill="var(--head-bg)" stroke="var(--line)"/>
+  <text x="125.0" y="144.0" text-anchor="middle" fill="var(--text)" font-weight="600">deepen</text>
+  <text x="125.0" y="162.0" text-anchor="middle" fill="var(--muted)">làm sâu hơn, không to hơn</text>
+  <rect x="20" y="195" width="210" height="58" rx="8" fill="var(--head-bg)" stroke="var(--line)"/>
+  <text x="125.0" y="219.0" text-anchor="middle" fill="var(--text)" font-weight="600">reframe</text>
+  <text x="125.0" y="237.0" text-anchor="middle" fill="var(--muted)">học từ chuyên môn</text>
+</svg>
+<figcaption>Bước 1: trước khi làm, chốt cho đúng việc</figcaption>
+</figure>
+<p>Trước khi làm, mục tiêu là làm <strong>đúng việc</strong>. <code>restate</code> bắt lỗi hiểu nhầm sớm, lúc sửa còn rẻ. <code>deepen</code> dùng cho việc quan trọng. <code>reframe</code> dùng khi bạn chưa biết vấn đề tên là gì.</p>
+<figure>
+<svg viewBox="0 0 760 280" width="760" height="280" role="img" aria-label="Bước 2: trong khi làm, hiểu kỹ và ghi lại quyết định" font-size="13" font-family="Segoe UI, system-ui, sans-serif">
+  <defs><marker id="a22" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+  <text x="125" y="30" text-anchor="middle" fill="var(--text)" font-weight="600" font-size="14">Trước khi làm</text>
+  <rect x="20" y="45" width="210" height="58" rx="8" fill="var(--accent-tint)" stroke="var(--line)"/>
+  <text x="125.0" y="69.0" text-anchor="middle" fill="var(--text)" font-weight="600">restate</text>
+  <text x="125.0" y="87.0" text-anchor="middle" fill="var(--muted)">nói lại xem hiểu đúng chưa</text>
+  <rect x="20" y="120" width="210" height="58" rx="8" fill="var(--head-bg)" stroke="var(--line)"/>
+  <text x="125.0" y="144.0" text-anchor="middle" fill="var(--text)" font-weight="600">deepen</text>
+  <text x="125.0" y="162.0" text-anchor="middle" fill="var(--muted)">làm sâu hơn, không to hơn</text>
+  <rect x="20" y="195" width="210" height="58" rx="8" fill="var(--head-bg)" stroke="var(--line)"/>
+  <text x="125.0" y="219.0" text-anchor="middle" fill="var(--text)" font-weight="600">reframe</text>
+  <text x="125.0" y="237.0" text-anchor="middle" fill="var(--muted)">học từ chuyên môn</text>
+  <text x="375" y="30" text-anchor="middle" fill="var(--text)" font-weight="600" font-size="14">Trong khi làm</text>
+  <rect x="270" y="45" width="210" height="58" rx="8" fill="var(--accent-tint)" stroke="var(--line)"/>
+  <text x="375.0" y="69.0" text-anchor="middle" fill="var(--text)" font-weight="600">how / why / teach</text>
+  <text x="375.0" y="87.0" text-anchor="middle" fill="var(--muted)">hiểu code và lý do</text>
+  <rect x="270" y="120" width="210" height="58" rx="8" fill="var(--head-bg)" stroke="var(--line)"/>
+  <text x="375.0" y="144.0" text-anchor="middle" fill="var(--text)" font-weight="600">show-me-your-work</text>
+  <text x="375.0" y="162.0" text-anchor="middle" fill="var(--muted)">ghi nhật ký quyết định</text>
+  <rect x="270" y="195" width="210" height="58" rx="8" fill="var(--head-bg)" stroke="var(--line)"/>
+  <text x="375.0" y="219.0" text-anchor="middle" fill="var(--text)" font-weight="600">cli-workers</text>
+  <text x="375.0" y="237.0" text-anchor="middle" fill="var(--muted)">chia việc Claude và Codex</text>
+  <path d="M232 149L268 149" stroke="var(--line)" stroke-width="1.5" fill="none" marker-end="url(#a22)"/>
+</svg>
+<figcaption>Bước 2: trong khi làm, hiểu kỹ và ghi lại quyết định</figcaption>
+</figure>
+<p>Trong khi làm, mục tiêu là <strong>hiểu kỹ và để lại dấu vết</strong>. <code>how</code>, <code>why</code> và <code>teach</code> giúp bạn hiểu code. <code>show-me-your-work</code> ghi lại từng quyết định để bạn soát sau. <code>cli-workers</code> chia việc lớn cho nhiều AI.</p>
+<figure>
+<svg viewBox="0 0 760 280" width="760" height="280" role="img" aria-label="Bước 3: sau khi làm, kể lại, rút kinh nghiệm, bàn giao" font-size="13" font-family="Segoe UI, system-ui, sans-serif">
+  <defs><marker id="a23" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+  <text x="125" y="30" text-anchor="middle" fill="var(--text)" font-weight="600" font-size="14">Trước khi làm</text>
+  <rect x="20" y="45" width="210" height="58" rx="8" fill="var(--accent-tint)" stroke="var(--line)"/>
+  <text x="125.0" y="69.0" text-anchor="middle" fill="var(--text)" font-weight="600">restate</text>
+  <text x="125.0" y="87.0" text-anchor="middle" fill="var(--muted)">nói lại xem hiểu đúng chưa</text>
+  <rect x="20" y="120" width="210" height="58" rx="8" fill="var(--head-bg)" stroke="var(--line)"/>
+  <text x="125.0" y="144.0" text-anchor="middle" fill="var(--text)" font-weight="600">deepen</text>
+  <text x="125.0" y="162.0" text-anchor="middle" fill="var(--muted)">làm sâu hơn, không to hơn</text>
+  <rect x="20" y="195" width="210" height="58" rx="8" fill="var(--head-bg)" stroke="var(--line)"/>
+  <text x="125.0" y="219.0" text-anchor="middle" fill="var(--text)" font-weight="600">reframe</text>
+  <text x="125.0" y="237.0" text-anchor="middle" fill="var(--muted)">học từ chuyên môn</text>
+  <text x="375" y="30" text-anchor="middle" fill="var(--text)" font-weight="600" font-size="14">Trong khi làm</text>
+  <rect x="270" y="45" width="210" height="58" rx="8" fill="var(--accent-tint)" stroke="var(--line)"/>
+  <text x="375.0" y="69.0" text-anchor="middle" fill="var(--text)" font-weight="600">how / why / teach</text>
+  <text x="375.0" y="87.0" text-anchor="middle" fill="var(--muted)">hiểu code và lý do</text>
+  <rect x="270" y="120" width="210" height="58" rx="8" fill="var(--head-bg)" stroke="var(--line)"/>
+  <text x="375.0" y="144.0" text-anchor="middle" fill="var(--text)" font-weight="600">show-me-your-work</text>
+  <text x="375.0" y="162.0" text-anchor="middle" fill="var(--muted)">ghi nhật ký quyết định</text>
+  <rect x="270" y="195" width="210" height="58" rx="8" fill="var(--head-bg)" stroke="var(--line)"/>
+  <text x="375.0" y="219.0" text-anchor="middle" fill="var(--text)" font-weight="600">cli-workers</text>
+  <text x="375.0" y="237.0" text-anchor="middle" fill="var(--muted)">chia việc Claude và Codex</text>
+  <path d="M232 149L268 149" stroke="var(--line)" stroke-width="1.5" fill="none" marker-end="url(#a23)"/>
+  <text x="625" y="30" text-anchor="middle" fill="var(--text)" font-weight="600" font-size="14">Sau khi làm</text>
+  <rect x="520" y="45" width="210" height="58" rx="8" fill="var(--accent-tint)" stroke="var(--line)"/>
+  <text x="625.0" y="69.0" text-anchor="middle" fill="var(--text)" font-weight="600">ketchup / bro</text>
+  <text x="625.0" y="87.0" text-anchor="middle" fill="var(--muted)">kể lại bằng lời thường</text>
+  <rect x="520" y="120" width="210" height="58" rx="8" fill="var(--head-bg)" stroke="var(--line)"/>
+  <text x="625.0" y="144.0" text-anchor="middle" fill="var(--text)" font-weight="600">retro</text>
+  <text x="625.0" y="162.0" text-anchor="middle" fill="var(--muted)">rút kinh nghiệm</text>
+  <rect x="520" y="195" width="210" height="58" rx="8" fill="var(--head-bg)" stroke="var(--line)"/>
+  <text x="625.0" y="219.0" text-anchor="middle" fill="var(--text)" font-weight="600">handoff</text>
+  <text x="625.0" y="237.0" text-anchor="middle" fill="var(--muted)">bàn giao cho phiên mới</text>
+  <path d="M482 149L518 149" stroke="var(--line)" stroke-width="1.5" fill="none" marker-end="url(#a23)"/>
+</svg>
+<figcaption>Bước 3: sau khi làm, kể lại, rút kinh nghiệm, bàn giao</figcaption>
+</figure>
+<p>Sau khi làm, mục tiêu là <strong>bạn nắm được kết quả</strong>. <code>ketchup</code> và <code>bro</code> kể lại bằng lời dễ hiểu. <code>retro</code> tìm cách cho lần sau làm tốt hơn. <code>handoff</code> viết tờ bàn giao khi cần mở phiên mới.</p>
+
+<h2 id="teach">Skill dùng skill: trường hợp teach</h2>
+<p><code>teach</code> không tự đào bới. Nó dùng <code>how</code> để biết phần việc chạy thế nào, dùng <code>why</code> để biết vì sao, rồi viết theo luật của <code>unslop</code> cho rõ ràng.</p>
+<figure>
+<svg viewBox="0 0 740 265" width="740" height="265" role="img" aria-label="teach đọc ba skill khác nằm cạnh nó" font-size="13" font-family="Segoe UI, system-ui, sans-serif">
+  <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+  <rect x="20" y="95" width="170" height="60" rx="8" fill="var(--accent-tint)" stroke="var(--line)"/>
+  <text x="105.0" y="120.0" text-anchor="middle" fill="var(--text)" font-weight="600">/teach</text>
+  <text x="105.0" y="138.0" text-anchor="middle" fill="var(--muted)">bạn gõ</text>
+  <rect x="470" y="20" width="250" height="60" rx="8" fill="var(--head-bg)" stroke="var(--line)"/>
+  <text x="595.0" y="45.0" text-anchor="middle" fill="var(--text)" font-weight="600">how</text>
+  <text x="595.0" y="63.0" text-anchor="middle" fill="var(--muted)">chạy thế nào</text>
+  <path d="M190 125L470 50" stroke="var(--line)" stroke-width="1.5" fill="none" marker-end="url(#a3)"/>
+  <rect x="470" y="95" width="250" height="60" rx="8" fill="var(--head-bg)" stroke="var(--line)"/>
+  <text x="595.0" y="120.0" text-anchor="middle" fill="var(--text)" font-weight="600">why</text>
+  <text x="595.0" y="138.0" text-anchor="middle" fill="var(--muted)">vì sao như vậy</text>
+  <path d="M190 125L470 125" stroke="var(--line)" stroke-width="1.5" fill="none" marker-end="url(#a3)"/>
+  <rect x="470" y="170" width="250" height="60" rx="8" fill="var(--head-bg)" stroke="var(--line)"/>
+  <text x="595.0" y="195.0" text-anchor="middle" fill="var(--text)" font-weight="600">unslop</text>
+  <text x="595.0" y="213.0" text-anchor="middle" fill="var(--muted)">luật viết rõ ràng</text>
+  <path d="M190 125L470 200" stroke="var(--line)" stroke-width="1.5" fill="none" marker-end="url(#a3)"/>
+  <text x="370" y="250" text-anchor="middle" fill="var(--muted)" font-size="12">teach mở thẳng file SKILL.md của từng skill, vì AI không được gọi skill "chỉ bạn gõ"</text>
+</svg>
+<figcaption>teach đọc ba skill khác nằm cạnh nó</figcaption>
+</figure>
+<p>Có một chỗ vướng. Cả ba skill kia đều ở chế độ "chỉ bạn gõ", và khóa này chặn cả AI. Vì vậy <code>teach</code> không gọi chúng theo cách thường được. Cách giải là <code>teach</code> mở thẳng các file <code>../how/SKILL.md</code>, <code>../why/SKILL.md</code> và <code>../unslop/SKILL.md</code> ra đọc, như đọc tờ giấy nằm ngay cạnh. <code>show-me-your-work</code> cũng đọc <code>unslop</code> theo cách này.</p>
+
+<h2 id="sua">Thêm hoặc sửa skill</h2>
+<ol>
+  <li>Sửa hoặc tạo thư mục <code>skills/&lt;tên&gt;/</code> trong agent-home. Thư mục phải có file <code>SKILL.md</code>.</li>
+  <li>Nếu bạn thêm hoặc xóa skill, chạy <code>scripts\install.ps1</code> để tạo hoặc gỡ lối tắt. Nếu chỉ sửa nội dung, bước này không cần.</li>
+  <li>Chạy <code>scripts\check-drift.ps1</code>. Kết quả <code>drift: OK</code> nghĩa là cả ba công cụ khớp với agent-home.</li>
+  <li>Lưu vào git và gắn nhãn phiên bản mới.</li>
+</ol>
+<p>Có 8 skill lấy từ bộ <code>pstack</code> của <code>cursor/plugins</code>: <code>reframe</code>, <code>how</code>, <code>why</code>, <code>teach</code>, <code>bro</code>, <code>ketchup</code>, <code>show-me-your-work</code> và <code>unslop</code>. Mỗi skill đó có một dòng "Nguồn" ở cuối file, ghi tác giả và giấy phép MIT.</p>
+
+<h2 id="kiem-chung">Đã kiểm chứng và chưa kiểm chứng</h2>
+<ul>
+  <li><strong>Đã kiểm chứng</strong>: <code>check-drift.ps1</code> báo <code>drift: OK</code> với 38 lối tắt và file cấu hình (28/11/2026). Script ghi nhật ký của <code>show-me-your-work</code> chạy được trong Git Bash.</li>
+  <li><strong>Chưa kiểm chứng</strong>: chưa chạy thử từng skill mới trong Codex và Antigravity. Chưa thử <code>show-me-your-work</code> nhờ Codex soát chéo từ đầu đến cuối.</li>
+</ul>
+</main>
+</body>
+</html>
