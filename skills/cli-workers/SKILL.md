@@ -1,0 +1,27 @@
+---
+name: cli-workers
+description: Hand coding tasks to Codex workers through Orca while the lead Claude runs outside Orca (a Claude Desktop project thread), each worker in its own worktree, then review diffs before merging. Use when the user, from a Claude project or Claude Desktop, asks to give work to Codex, run tasks in parallel, or get a second model's review. If this Claude already runs inside an Orca terminal, use the orchestration skill alone.
+---
+
+# CLI workers (Orca, driven from outside Orca)
+
+You are the **lead**; Codex workers run in Orca. The person steers everything from this chat, and can also watch or type into each worker's chat in the Orca app.
+
+The `orchestration` skill (installed and auto-updated by Orca) is the source of truth for every command. This skill adds only what it leaves out: the lead here is not an Orca terminal, so Orca cannot tell who is sending or whom to wake.
+
+Codex is the only worker. Antigravity's FAQ (antigravity.google/docs/faq) and Terms (section 6) say another agent driving it on a consumer Google login can get the account suspended; if the person wants Gemini, they run it themselves.
+
+## Steps
+
+1. **Load the guide.** Run `orca skills get orchestration` and follow it, with the additions below. Done when `orca status --json` shows `app.running: true`.
+2. **Find the repo.** `orca repo list --json` gives its `id`. If the repo is missing, `orca repo add --path <repo> --json`.
+3. **Open a mailbox** once per thread: `orca terminal create --worktree "path:<repo>" --title "claude-mailbox" --keep-open --json`. Keep its `term_…` handle. Pass `--from <handle>` and `--environment local` on every orchestration command (`run-create`, `task-create`, `worker-start`, `send`, `reply`). Without `--from` Orca refuses with `no_active_sender_terminal`.
+4. **Start workers.** `run-create`, then one spec file per task and the guide's PowerShell parallel-start form, with `--agent codex --model gpt-6.1-terra --effort xhigh --run <run_id>`. The person chose Terra because `gpt-6.2-astra` used up their Codex limit too fast; use another model only when they name it.
+   - A task that changes files gets its own worktree: `--worktree new-top-level --repo id:<repoId> --name <task>`. Two tasks never edit the same files.
+   - A read-only task (review, research) runs in the repo itself: `--worktree "path:<repo>"`. Orca cannot block writes, so save `git status --porcelain` before the start.
+   - A task that needs another's result waits: `task-create --deps '[\"<task_id>\"]'` (PowerShell needs the `\"`), then `worker-start --task <id>`. Orca only marks it `ready` when the first one completes; it never starts it, so you do after the wait in step 5. A new worktree starts from the base commit without the first task's uncommitted changes, so a task that builds on that code runs in the first task's workspace: `--worktree "path:<that workspace>"`.
+   Tell the person in one line which workers started and what each does.
+5. **Wait.** Orca cannot wake this chat. Start a background command that loops `orca orchestration check --terminal <handle> --run <run_id> --wait --timeout-ms 600000 --json` until it has seen one `worker_done` per worker, then end your turn. Orca has no time limit per worker: if one runs far too long, tell the person; stop it only on their word (`worker-stop`).
+6. **Review.** For each task, read the `worker_done` body, `git -C <workspace> diff`, and run its acceptance check yourself. For a read-only task, compare `git status --porcelain` with the saved copy and warn on any change. Report per task: what changed, check result, risks.
+7. **Merge only what the person approves.** In the worker's workspace: `git add -A`, `git commit -m "<task>"`. Its branch is `git -C <workspace> branch --show-current` (Orca names it `<git user>/<name>`). In the repo: `git merge --no-ff <branch>`, one task at a time. On a conflict, stop and show the person the conflicting lines; resolve only on their word, then run every merged task's check. Never push.
+8. **Clean up** after the person has seen the result: `orca orchestration worker-release --dispatch <id>` per worker, `orca worktree rm --worktree "path:<workspace>" --delete-branch` per worktree, and `orca terminal close --terminal <mailbox handle>` when the thread is done.
