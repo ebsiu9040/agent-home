@@ -1,22 +1,38 @@
 ---
 name: cli-workers
-description: Hand coding tasks to Codex workers through Orca while the lead Claude runs outside Orca (a Claude Desktop project thread), each worker in its own worktree, then review diffs before merging. Use when the user, from a Claude project or Claude Desktop, asks to give work to Codex, run tasks in parallel, or get a second model's review. If this Claude already runs inside an Orca terminal, use the orchestration skill alone.
+description: Split one task across Claude and Codex workers through Orca while the lead Claude runs outside Orca (a Claude Desktop project thread), each worker in its own worktree, then review diffs before merging. Use when the user, from a Claude project or Claude Desktop, asks to give work to Codex, split work between Claude and Codex, run tasks in parallel, or get a second model's review. If this Claude already runs inside an Orca terminal, use the orchestration skill alone.
+disable-model-invocation: true
 ---
 
 # CLI workers (Orca, driven from outside Orca)
 
-You are the **lead**; Codex workers run in Orca. The person steers everything from this chat, and can also watch or type into each worker's chat in the Orca app.
+You are the **lead**; Claude and Codex workers run in Orca. The person steers everything from this chat, and can also watch or type into each worker's chat in the Orca app.
 
 The `orchestration` skill (installed and auto-updated by Orca) is the source of truth for every command. This skill adds only what it leaves out: the lead here is not an Orca terminal, so Orca cannot tell who is sending or whom to wake.
 
-Codex is the only worker. Antigravity's FAQ (antigravity.google/docs/faq) and Terms (section 6) say another agent driving it on a consumer Google login can get the account suspended; if the person wants Gemini, they run it themselves.
+## Who gets which task
+
+Split only when the person asks. Give Codex the tasks with a clear spec (code to spec, tests, review); give Claude the tasks that need deep project context, Vietnamese text for users, judgement calls, or UI. Pick model and effort per task (the person's choice, 2026-11-28, checked against BugHunt and VulcanBench):
+
+| Task | Worker flags |
+|---|---|
+| Code to a clear spec, tests | `--agent codex --model gpt-6.2-sol --effort xhigh` |
+| Small, simple task | `--agent codex --model gpt-6.2-sol --effort medium` |
+| Code review | `--agent codex --model gpt-6.2-astra --effort xhigh` |
+| Hard task | `--agent codex --model gpt-6.2-astra --effort xhigh`, or `--agent claude --model opus --effort high` |
+| UI | `--agent claude --model opus --effort high` (`medium` for small UI edits) |
+| Deep project context, Vietnamese text | `--agent claude --model opus --effort xhigh` |
+
+A model the person names in the request wins over the table.
+
+Antigravity is never a worker. Its FAQ (antigravity.google/docs/faq) and Terms (section 6) say another agent driving it on a consumer Google login can get the account suspended; if the person wants Gemini, they run it themselves.
 
 ## Steps
 
 1. **Load the guide.** Run `orca skills get orchestration` and follow it, with the additions below. Done when `orca status --json` shows `app.running: true`.
 2. **Find the repo.** `orca repo list --json` gives its `id`. If the repo is missing, `orca repo add --path <repo> --json`.
 3. **Open a mailbox** once per thread: `orca terminal create --worktree "path:<repo>" --title "claude-mailbox" --keep-open --json`. Keep its `term_…` handle. Pass `--from <handle>` and `--environment local` on every orchestration command (`run-create`, `task-create`, `worker-start`, `send`, `reply`). Without `--from` Orca refuses with `no_active_sender_terminal`.
-4. **Start workers.** `run-create`, then one spec file per task and the guide's PowerShell parallel-start form, with `--agent codex --model gpt-6.1-terra --effort xhigh --run <run_id>`. The person chose Terra because `gpt-6.2-astra` used up their Codex limit too fast; use another model only when they name it.
+4. **Start workers.** `run-create`, then one spec file per task and the guide's PowerShell parallel-start form, with the table's flags per task and `--run <run_id>`.
    - A task that changes files gets its own worktree: `--worktree new-top-level --repo id:<repoId> --name <task>`. Two tasks never edit the same files.
    - A read-only task (review, research) runs in the repo itself: `--worktree "path:<repo>"`. Orca cannot block writes, so save `git status --porcelain` before the start.
    - A task that needs another's result waits: `task-create --deps '[\"<task_id>\"]'` (PowerShell needs the `\"`), then `worker-start --task <id>`. Orca only marks it `ready` when the first one completes; it never starts it, so you do after the wait in step 5. A new worktree starts from the base commit without the first task's uncommitted changes, so a task that builds on that code runs in the first task's workspace: `--worktree "path:<that workspace>"`.
