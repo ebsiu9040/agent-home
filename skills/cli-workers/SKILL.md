@@ -19,9 +19,9 @@ Split only when the person asks. Give Codex the tasks with a clear spec (code to
 | Code to a clear spec, tests | `--agent codex --model gpt-6.2-sol --effort high` |
 | Small, simple task | `--agent codex --model gpt-6.2-sol --effort medium` |
 | Code review | `--agent codex --model gpt-6.2-astra --effort high`; `xhigh` for a second, deeper pass on a suspected bug |
-| Hard task | `--agent codex --model gpt-6.2-astra --effort high`, or `--agent claude --model opus --effort xhigh` |
-| UI | `--agent claude --model opus --effort high` (`medium` for small UI edits) |
-| Deep project context, Vietnamese text | `--agent claude --model opus --effort xhigh` |
+| Hard task | `--agent codex --model gpt-6.2-astra --effort high`, or `--agent claude --model claude-opus-5-5 --effort xhigh` |
+| UI | `--agent claude --model claude-opus-5-5 --effort high` (`medium` for small UI edits) |
+| Deep project context, Vietnamese text | `--agent claude --model claude-opus-5-5 --effort xhigh` |
 
 A model the person names in the request wins over the table.
 
