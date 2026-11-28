@@ -12,14 +12,14 @@ The `orchestration` skill (installed and auto-updated by Orca) is the source of 
 
 ## Who gets which task
 
-Split only when the person asks. Give Codex the tasks with a clear spec (code to spec, tests, review); give Claude the tasks that need deep project context, Vietnamese text for users, judgement calls, or UI. Pick model and effort per task (the person's choice, 2026-11-28, checked against BugHunt and VulcanBench):
+Split only when the person asks. Give Codex the tasks with a clear spec (code to spec, tests, review); give Claude the tasks that need deep project context, Vietnamese text for users, judgement calls, or UI. Pick model and effort per task (the person's choice, 2026-11-28, checked against FrontierCode, BugHunt and VulcanBench):
 
 | Task | Worker flags |
 |---|---|
-| Code to a clear spec, tests | `--agent codex --model gpt-6.2-sol --effort xhigh` |
+| Code to a clear spec, tests | `--agent codex --model gpt-6.2-sol --effort high` |
 | Small, simple task | `--agent codex --model gpt-6.2-sol --effort medium` |
-| Code review | `--agent codex --model gpt-6.2-astra --effort xhigh` |
-| Hard task | `--agent codex --model gpt-6.2-astra --effort xhigh`, or `--agent claude --model opus --effort high` |
+| Code review | `--agent codex --model gpt-6.2-astra --effort high`; `xhigh` for a second, deeper pass on a suspected bug |
+| Hard task | `--agent codex --model gpt-6.2-astra --effort high`, or `--agent claude --model opus --effort xhigh` |
 | UI | `--agent claude --model opus --effort high` (`medium` for small UI edits) |
 | Deep project context, Vietnamese text | `--agent claude --model opus --effort xhigh` |
 
