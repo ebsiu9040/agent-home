@@ -29,7 +29,7 @@ Antigravity is never a worker. Its FAQ (antigravity.google/docs/faq) and Terms (
 
 ## Steps
 
-1. **Load the guide.** Run `orca skills get orchestration` and follow it, with the additions below. Done when `orca status --json` shows `app.running: true`.
+1. **Load the guide.** Run `orca skills get orchestration` and follow it, with the additions below. Done when `orca status --json` shows `runtime.reachable: true`. The runtime comes from the Orca app, or, with no window, from `orca serve --bind 127.0.0.1 --no-pairing` started as a background command (it takes some seconds to become reachable; stop it when the thread's work is done). Without a window the person cannot watch the workers.
 2. **Find the repo.** `orca repo list --json` gives its `id`. If the repo is missing, `orca repo add --path <repo> --json`.
 3. **Open a mailbox** once per thread: `orca terminal create --worktree "path:<repo>" --title "claude-mailbox" --keep-open --json`. Keep its `term_…` handle. Pass `--from <handle>` and `--environment local` on every orchestration command (`run-create`, `task-create`, `worker-start`, `send`, `reply`). Without `--from` Orca refuses with `no_active_sender_terminal`.
 4. **Start workers.** `run-create`, then one spec file per task and the guide's PowerShell parallel-start form, with the table's flags per task and `--run <run_id>`.
