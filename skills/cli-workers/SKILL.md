@@ -23,7 +23,7 @@ Split only when the person asks. Give Codex the tasks with a clear spec (code to
 | UI | `--agent claude --model claude-opus-5-5 --effort high` (`medium` for small UI edits) |
 | Deep project context, Vietnamese text | `--agent claude --model claude-opus-5-5 --effort xhigh` |
 
-A model the person names in the request wins over the table.
+A model the person names in the request wins over the table. A trial run that only checks the setup works uses the cheapest workers: `--agent claude --model claude-haiku-5-5 --effort low` and `--agent codex --model gpt-6-luna --effort low`.
 
 Antigravity is never a worker. Its FAQ (antigravity.google/docs/faq) and Terms (section 6) say another agent driving it on a consumer Google login can get the account suspended; if the person wants Gemini, they run it themselves.
 
