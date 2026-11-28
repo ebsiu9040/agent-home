@@ -150,7 +150,7 @@
 <h2 id="cach-dung">Cách dùng từng bước</h2>
 <p>Bạn chỉ nhắn trong chat. Mọi câu lệnh, Claude tự chạy.</p>
 <ol>
-  <li>Mở ứng dụng Orca và để nó chạy. Nếu không muốn mở cửa sổ, Claude tự bật Orca chạy nền bằng <code>orca serve</code>, nhưng khi đó bạn không xem được người làm đang gõ gì.</li>
+  <li>Mở ứng dụng Orca và để nó chạy. Nếu không muốn mở cửa sổ, Claude tự bật Orca chạy nền bằng <code>orca serve</code>, nhưng khi đó bạn không xem được người làm đang gõ gì. Trong lúc <code>orca serve</code> chạy, app Orca sẽ không mở được (báo "Orca could not start"). Muốn mở app thì bảo Claude tắt <code>orca serve</code> trước.</li>
   <li>Trong chat, gõ <code>/cli-workers</code> kèm việc cần làm. Nói rõ repo nào, muốn kết quả gì, và cách biết việc đã xong (ví dụ: "test chạy qua").</li>
   <li>Nếu muốn chọn mô hình hoặc số người làm, nói luôn trong câu đó. Ví dụ: "dùng Astra cho phần soát lỗi", "chạy 6 việc cùng lúc".</li>
   <li>Đọc dòng Claude báo: ai đang làm việc gì. Bạn có thể mở Orca để xem từng người làm gõ gì, hoặc gõ thêm lời dặn vào ô chat của người đó.</li>
@@ -212,6 +212,7 @@
   <tr><td>Không người làm nào khởi động</td><td>Cả app Orca lẫn <code>orca serve</code> đều tắt</td><td>Mở app Orca, hoặc để Claude bật <code>orca serve</code>, rồi thử lại</td></tr>
   <tr><td>Báo lỗi <code>no_active_sender_terminal</code></td><td>Claude quên mở hộp thư tạm trước khi giao việc</td><td>Claude tự mở hộp thư rồi chạy lại. Skill đã ghi bước này</td></tr>
   <tr><td>Người làm xong mà báo cáo không về, lỗi <code>invalid_argument</code></td><td>Báo cáo dài bị gõ thẳng vào câu lệnh, PowerShell cắt sai</td><td>Đề luôn dặn người làm ghi báo cáo ra file rồi gửi file. Đã sửa và chạy thử thành công</td></tr>
+  <tr><td>Mở app Orca thì báo "Orca could not start … Another orcad … already owns the data root"</td><td><code>orca serve</code> đang chạy. Mỗi máy chỉ chạy được một bộ máy Orca</td><td>Bảo Claude tắt <code>orca serve</code>, rồi mở app lại. Nên chờ người làm xong việc rồi mới tắt</td></tr>
   <tr><td>Codex báo hết hạn mức</td><td>Gói Codex dùng hết hạn mức 5 giờ</td><td>Đăng xuất và đăng nhập tài khoản Codex khác, hoặc chờ hạn mức hồi lại</td></tr>
   <tr><td>Việc B không tự chạy sau khi việc A xong</td><td>Orca chỉ đánh dấu B là "sẵn sàng", không tự khởi động B</td><td>Claude tự khởi động B, chạy ngay trong phòng của A để dùng code A vừa viết</td></tr>
   <tr><td>Gộp bị chồng chéo</td><td>Hai việc sửa cùng một chỗ trong một file</td><td>Claude dừng, cho bạn xem dòng bị chồng, chờ bạn quyết</td></tr>
