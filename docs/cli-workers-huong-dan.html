@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn dùng skill cli-workers</title>
+<style>
+  :root {
+    --bg: #ffffff; --text: #1f1f1f; --muted: #5f5f5f; --line: #b9b9ae;
+    --rule: #e4e4dc; --accent: #2b74d6; --accent-tint: rgba(43,116,214,0.12);
+    --code-bg: #f3f2ee; --head-bg: #f7f6f2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1c; --text: #ecebe6; --muted: #a9a8a1; --line: #77766e;
+      --rule: #3a3a36; --accent: #6aa5f0; --accent-tint: rgba(106,165,240,0.16);
+      --code-bg: #2b2b28; --head-bg: #262624;
+    }
+  }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 21px; margin: 40px 0 8px; padding-top: 8px; border-top: 1px solid var(--rule); }
+  .meta { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+  nav { background: var(--head-bg); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 20px; }
+  nav ol { margin: 4px 0; padding-left: 20px; }
+  a { color: var(--accent); }
+  code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 0.92em; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 15px; }
+  th, td { border: 1px solid var(--rule); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--head-bg); }
+  blockquote { margin: 12px 0; padding: 8px 16px; border-left: 3px solid var(--accent); background: var(--head-bg); }
+  figure { margin: 16px 0; }
+  figcaption { color: var(--muted); font-size: 14px; text-align: center; margin-top: 4px; }
+  svg { width: 100%; height: auto; display: block; }
+  .no { font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+<h1>Hướng dẫn dùng skill cli-workers</h1>
+<div class="meta">Cập nhật 28/11/2026 · Bản gốc có thể sửa và bình luận: <a href="https://claude.ai/artifact/GQiRDXa2mYmA9KtT5QtsEa">tài liệu trên claude.ai</a></div>
+
+<nav>
+<strong>Mục lục</strong>
+<ol>
+  <li><a href="#la-gi">Skill này là gì</a></li>
+  <li><a href="#so-do">Sơ đồ hoạt động</a></li>
+  <li><a href="#khi-nao">Khi nào dùng, khi nào không</a></li>
+  <li><a href="#cach-dung">Cách dùng từng bước</a></li>
+  <li><a href="#mo-hinh">Chọn mô hình và mức effort</a></li>
+  <li><a href="#so-nguoi">Số người làm cùng lúc và hạn mức</a></li>
+  <li><a href="#gop">Kiểm tra, gộp và dọn dẹp</a></li>
+  <li><a href="#loi">Lỗi thường gặp</a></li>
+  <li><a href="#kiem-chung">Đã kiểm chứng và chưa kiểm chứng</a></li>
+</ol>
+</nav>
+
+<h2 id="la-gi">Skill này là gì</h2>
+<p><code>cli-workers</code> giúp Claude chia một việc lớn thành nhiều việc nhỏ, giao cho nhiều "người làm" chạy cùng lúc, rồi gom kết quả về cho bạn duyệt. Người làm có thể là Claude hoặc Codex. Bạn chỉ cần nhắn trong một chat của dự án Claude.</p>
+<p>Hãy hình dung một <strong>quản đốc công trường</strong> (Claude trong chat này) và nhiều <strong>thợ</strong> (người làm). Bạn giao việc cho quản đốc. Quản đốc chia việc, phát cho thợ, mỗi thợ làm trong một <strong>phòng riêng</strong> (một bản sao riêng của code, gọi là <code>worktree</code>). Thợ làm xong thì gửi báo cáo. Quản đốc kiểm tra lại, đưa bạn xem, và chỉ ráp vào nhà khi bạn đồng ý.</p>
+<p>Ba thành phần chính:</p>
+<ul>
+  <li><strong>Claude trong chat này</strong>: người chia việc, theo dõi, kiểm tra và báo cho bạn.</li>
+  <li><strong>Orca</strong>: ứng dụng đóng vai "văn phòng điều phối". Nó mở phòng riêng, khởi động từng người làm và chuyển thư báo cáo về. Bạn có thể mở ứng dụng Orca để xem từng người làm đang gõ gì.</li>
+  <li><strong>Người làm</strong>: Codex (giỏi làm theo yêu cầu rõ ràng, viết test, soát lỗi) hoặc Claude (giỏi hiểu sâu dự án, viết tiếng Việt, làm giao diện).</li>
+</ul>
+<p>Skill <strong>bị khóa</strong>: Claude không tự dùng nó. Nó chỉ chạy khi bạn gõ <code>/cli-workers</code> hoặc nói rõ là muốn chia việc cho Claude và Codex. Antigravity (Gemini) không bao giờ được dùng làm người làm, vì điều khoản của Google cấm agent khác điều khiển nó trên gói cá nhân.</p>
+
+<h2 id="so-do">Sơ đồ hoạt động</h2>
+<figure>
+<svg viewBox="0 0 760 772" width="760" height="772" role="img" aria-label="Bạn nhắn một lần, chỉ việc bạn duyệt mới được gộp" font-size="13" font-family="Segoe UI, system-ui, sans-serif">
+  <defs><marker id="cw-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+  <text x="24" y="34" font-size="15" font-weight="600" fill="var(--text)">Bạn nhắn một lần, chỉ việc bạn duyệt mới được gộp</text>
+  <g fill="none" stroke="var(--line)" stroke-width="1.25">
+    <path d="M380 108V140" marker-end="url(#cw-arrow)"/>
+    <path d="M380 188V220" marker-end="url(#cw-arrow)"/>
+    <path d="M380 268V312" marker-end="url(#cw-arrow)"/>
+    <path d="M380 288H140V312" marker-end="url(#cw-arrow)"/>
+    <path d="M380 288H620V312" marker-end="url(#cw-arrow)"/>
+    <path d="M140 368V392H380"/>
+    <path d="M620 368V392H380"/>
+    <path d="M380 368V420" marker-end="url(#cw-arrow)"/>
+    <path d="M380 468V500" marker-end="url(#cw-arrow)"/>
+    <path d="M380 548V584" marker-end="url(#cw-arrow)"/>
+    <path d="M455 624H515" marker-end="url(#cw-arrow)"/>
+    <path d="M305 624H245" marker-end="url(#cw-arrow)"/>
+    <path d="M625 652V724H550" marker-end="url(#cw-arrow)"/>
+    <path d="M135 652V724H210" marker-end="url(#cw-arrow)"/>
+  </g>
+  <g fill="none" stroke="var(--line)" stroke-width="1.25">
+    <rect x="210" y="60" width="340" height="48" rx="8"/>
+    <rect x="210" y="140" width="340" height="48" rx="8"/>
+    <rect x="210" y="220" width="340" height="48" rx="8"/>
+    <rect x="35" y="312" width="210" height="56" rx="8"/>
+    <rect x="275" y="312" width="210" height="56" rx="8"/>
+    <rect x="515" y="312" width="210" height="56" rx="8"/>
+    <rect x="210" y="420" width="340" height="48" rx="8"/>
+    <rect x="210" y="500" width="340" height="48" rx="8"/>
+    <rect x="515" y="596" width="220" height="56" rx="8"/>
+    <rect x="25" y="596" width="220" height="56" rx="8"/>
+    <rect x="210" y="700" width="340" height="48" rx="8"/>
+  </g>
+  <polygon points="305,624 380,584 455,624 380,664" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="2"/>
+  <g text-anchor="middle" fill="var(--text)">
+    <text x="380" y="88">Bạn gõ /cli-workers kèm việc cần làm</text>
+    <text x="380" y="168">Claude chia việc, chọn mô hình và effort</text>
+    <text x="380" y="248">Orca mở một phòng riêng cho từng việc</text>
+    <text x="140" y="334" font-weight="600">Codex · Sol high</text>
+    <text x="380" y="334" font-weight="600">Codex · Astra high</text>
+    <text x="620" y="334" font-weight="600">Claude · Opus 5.5</text>
+    <text x="380" y="448">Mỗi người làm gửi báo cáo về hộp thư</text>
+    <text x="380" y="528">Claude tự kiểm tra lại từng việc</text>
+    <text x="380" y="628" font-weight="600">Bạn đồng ý?</text>
+    <text x="625" y="618">Gộp từng việc một</text>
+    <text x="135" y="628">Bỏ, hoặc giao làm lại</text>
+    <text x="380" y="728">Dọn phòng tạm, đóng hộp thư</text>
+  </g>
+  <g text-anchor="middle" font-size="11.5" fill="var(--muted)">
+    <text x="260" y="304">chạy cùng lúc, mặc định khoảng 4</text>
+    <text x="140" y="354">viết code và test</text>
+    <text x="380" y="354">soát lỗi, chỉ đọc</text>
+    <text x="620" y="354">giao diện, chữ tiếng Việt</text>
+    <text x="485" y="614">có</text>
+    <text x="275" y="614">không</text>
+    <text x="625" y="638">không đẩy lên GitHub</text>
+  </g>
+</svg>
+<figcaption>Quy trình cli-workers · 8 bước, 1 chỗ bạn quyết</figcaption>
+</figure>
+<p>Bạn chỉ xuất hiện ở hai chỗ: lúc giao việc và lúc duyệt kết quả. Mọi bước ở giữa do Claude và Orca tự làm. Ba người làm trong hình chỉ là ví dụ, số lượng thật tuỳ việc.</p>
+
+<h2 id="khi-nao">Khi nào dùng, khi nào không</h2>
+<p>Dùng skill khi một việc có thể tách thành vài phần <strong>độc lập</strong>, mỗi phần sửa nhóm file riêng. Không dùng khi việc nhỏ, hoặc các phần phải sửa chung một file.</p>
+<table>
+  <tr><th>Tình huống</th><th>Dùng skill?</th><th>Ví dụ câu nhắn</th></tr>
+  <tr><td>Một tính năng có phần giao diện, phần xử lý phía máy chủ và phần test</td><td>Có</td><td>"/cli-workers làm tính năng mã giảm giá: Claude làm giao diện, Codex viết xử lý và test"</td></tr>
+  <tr><td>Muốn một mô hình khác soát lại code vừa viết</td><td>Có</td><td>"/cli-workers nhờ Codex soát lỗi nhánh này, chỉ đọc, không sửa"</td></tr>
+  <tr><td>Viết test cho nhiều file khác nhau</td><td>Có</td><td>"/cli-workers viết test cho 3 file controller, mỗi file một người làm"</td></tr>
+  <tr><td>Viết lại nội dung tiếng Việt ở nhiều trang cùng lúc</td><td>Có</td><td>"/cli-workers viết lại chữ trên 4 trang, mỗi trang một người"</td></tr>
+  <tr><td>Việc B cần kết quả của việc A</td><td>Có, nhưng chạy nối tiếp</td><td>"/cli-workers làm A trước, xong thì làm B trên kết quả của A"</td></tr>
+  <tr><td>Sửa một lỗi nhỏ, đổi một dòng chữ</td><td class="no">Không</td><td>Nhờ Claude sửa thẳng trong chat, nhanh và rẻ hơn</td></tr>
+  <tr><td>Hai phần cùng phải sửa một file</td><td class="no">Không chia</td><td>Gộp thành một việc, nếu không lúc gộp sẽ bị chồng chéo</td></tr>
+  <tr><td>Chỉ tìm hiểu, đọc tài liệu, hỏi đáp</td><td class="no">Không</td><td>Claude tự làm trong chat</td></tr>
+  <tr><td>Muốn dùng Gemini</td><td class="no">Không</td><td>Bạn tự mở Antigravity</td></tr>
+</table>
+<p>Quy tắc ngắn: nếu chia ra thì mỗi phần vẫn tự kiểm tra được, và các phần không đụng cùng file, thì đáng chia.</p>
+
+<h2 id="cach-dung">Cách dùng từng bước</h2>
+<p>Bạn chỉ nhắn trong chat. Mọi câu lệnh, Claude tự chạy.</p>
+<ol>
+  <li>Mở ứng dụng Orca và để nó chạy. Orca tắt thì người làm không khởi động được.</li>
+  <li>Trong chat, gõ <code>/cli-workers</code> kèm việc cần làm. Nói rõ repo nào, muốn kết quả gì, và cách biết việc đã xong (ví dụ: "test chạy qua").</li>
+  <li>Nếu muốn chọn mô hình hoặc số người làm, nói luôn trong câu đó. Ví dụ: "dùng Astra cho phần soát lỗi", "chạy 6 việc cùng lúc".</li>
+  <li>Đọc dòng Claude báo: ai đang làm việc gì. Bạn có thể mở Orca để xem từng người làm gõ gì, hoặc gõ thêm lời dặn vào ô chat của người đó.</li>
+  <li>Chờ. Claude tự theo dõi và báo khi mọi người làm đã xong. Bạn không cần ngồi canh.</li>
+  <li>Đọc báo cáo: mỗi việc đã đổi gì, Claude tự kiểm tra lại có qua không, có rủi ro gì.</li>
+  <li>Trả lời việc nào được gộp. Claude chỉ gộp đúng những việc bạn đồng ý, từng việc một, và không bao giờ đẩy lên GitHub.</li>
+</ol>
+<p>Một câu nhắn mẫu đầy đủ:</p>
+<blockquote>/cli-workers Trong repo dd-shop, thêm lọc đơn hàng theo ngày. Codex viết xử lý phía máy chủ và test, Claude làm giao diện trang admin. Xong khi test qua và trang hiện được bộ lọc.</blockquote>
+
+<h2 id="mo-hinh">Chọn mô hình và mức effort</h2>
+<p>Mỗi loại việc có sẵn một mô hình và một mức effort. Mức effort giống thời gian suy nghĩ trước khi làm: càng cao càng chậm và càng tốn hạn mức. Bảng này bạn đã duyệt ngày 28/11/2026. Mô hình bạn tự nêu trong câu nhắn luôn được ưu tiên hơn bảng.</p>
+<table>
+  <tr><th>Loại việc</th><th>Người làm</th><th>Mô hình</th><th>Effort</th><th>Vì sao</th></tr>
+  <tr><td>Viết code theo yêu cầu rõ, viết test</td><td>Codex</td><td>GPT-6.2 Sol</td><td>high</td><td>high 39,7% và xhigh 39,8% trên FrontierCode, gần bằng nhau mà high rẻ hơn</td></tr>
+  <tr><td>Việc nhỏ</td><td>Codex</td><td>GPT-6.2 Sol</td><td>medium</td><td>Medium hơn low rõ (38,3% so với 33,1%), vẫn rẻ ($0,69 mỗi lượt)</td></tr>
+  <tr><td>Soát code</td><td>Codex</td><td>GPT-6.2 Astra</td><td>high</td><td>Sửa 59,6/105 lỗi trên BugHunt, gần bằng xhigh (60,2) mà nhanh gần gấp đôi. Dùng xhigh khi soát lần hai một lỗi đang nghi</td></tr>
+  <tr><td>Việc khó</td><td>Codex hoặc Claude</td><td>Astra, hoặc Opus 5.5</td><td>Astra high, Opus xhigh</td><td>Astra high 43,6%. Opus high chỉ 36,3% nhưng xhigh nhảy lên 44,7%</td></tr>
+  <tr><td>Giao diện</td><td>Claude</td><td>Opus 5.5</td><td>high (sửa nhỏ: medium)</td><td>Theo kinh nghiệm của bạn. Chưa có bảng điểm giao diện nào đọc được</td></tr>
+  <tr><td>Hiểu sâu dự án, chữ tiếng Việt</td><td>Claude</td><td>Opus 5.5</td><td>xhigh</td><td>Opus xhigh 44,7%, Sonnet xhigh chỉ 36,5%. Chưa có điểm riêng cho tiếng Việt</td></tr>
+  <tr><td>Chạy thử (chỉ kiểm tra cách làm có chạy không)</td><td>Claude / Codex</td><td>Haiku 5.5 / GPT-6 Luna</td><td>low</td><td>Rẻ nhất, khoảng $0,01 mỗi lần hỏi ngắn</td></tr>
+</table>
+<p>Tên mô hình được ghi đầy đủ, ví dụ <code>claude-opus-5-5</code> chứ không phải <code>opus</code>. Lý do: tên gọi tắt sẽ tự đổi sang bản Opus mới khi Anthropic ra mắt, còn số liệu phía trên là của Opus 5.5. Khi bạn tự mở Codex, nó mặc định dùng Sol mức high.</p>
+<p>Nguồn số liệu: <a href="https://cognition.com/frontiercode">FrontierCode</a>, <a href="https://bughunt.productcompass.pm/">BugHunt</a>, <a href="https://vulcanbench.com/">VulcanBench</a>.</p>
+
+<h2 id="so-nguoi">Số người làm cùng lúc và hạn mức</h2>
+<p>Nếu bạn không nói gì, Claude chạy tối đa khoảng <strong>4 người làm cùng lúc</strong>. Các việc còn lại xếp hàng, hễ một việc xong thì việc tiếp theo bắt đầu. Con số 4 là lời khuyên trong hướng dẫn của Orca, không phải giới hạn cứng.</p>
+<ul>
+  <li><strong>Muốn nhiều hơn:</strong> nói con số trong chat, ví dụ "chạy 10 việc cùng lúc". Lời bạn được ưu tiên.</li>
+  <li><strong>Máy có thể chậm:</strong> máy bạn có 16 GB bộ nhớ và 12 luồng xử lý. Mười chương trình AI cùng chạy là nặng, và mức này chưa được đo.</li>
+  <li><strong>Hạn mức hết nhanh hơn:</strong> mỗi người làm dùng hạn mức riêng của gói Codex hoặc Claude. Hết hạn mức giữa chừng thì việc đang làm dở sẽ dừng.</li>
+  <li><strong>Đổi tài khoản Codex:</strong> khi một tài khoản hết hạn mức, bạn tự đăng xuất và đăng nhập tài khoản khác. Người làm mới sẽ dùng tài khoản đang đăng nhập.</li>
+  <li><strong>Chạy thử tiết kiệm:</strong> khi chỉ cần biết cách làm có chạy không, Claude dùng Haiku 5.5 hoặc Luna ở mức low. Giống cắm bóng đèn nhỏ để thử ổ điện, chứ không cắm máy lạnh.</li>
+</ul>
+<p>Trong Orca có ô <strong>Nested worker depth</strong> (đang để 4). Ô này không phải số người làm cùng lúc. Nó là số tầng giao việc: người làm có được tự thuê thêm người khác không. Để 1 thì người làm phải tự làm, không thuê ai, nên an toàn hơn cho hạn mức.</p>
+
+<h2 id="gop">Kiểm tra, gộp và dọn dẹp</h2>
+<p>Không có gì được gộp vào code chính khi bạn chưa đồng ý. Báo cáo của người làm chỉ là lời kể. Claude luôn tự kiểm tra lại trước khi báo bạn.</p>
+<p><strong>Claude kiểm tra gì cho mỗi việc</strong></p>
+<ul>
+  <li>Đọc báo cáo người làm gửi về.</li>
+  <li>Xem từng dòng code đã đổi trong phòng riêng của người đó.</li>
+  <li>Tự chạy lại bài kiểm tra đã hẹn trong đề (ví dụ <code>node test.js</code> phải in <code>OK</code>).</li>
+  <li>Với việc chỉ đọc (soát lỗi), so trạng thái repo trước và sau. Orca không chặn được việc ghi file, nên bước so sánh này là cách duy nhất để biết repo có bị đổi không.</li>
+</ul>
+<p><strong>Khi bạn đồng ý gộp</strong></p>
+<ol>
+  <li>Claude lưu lại thay đổi trong phòng riêng của việc đó.</li>
+  <li>Claude gộp vào nhánh chính của repo, mỗi lần một việc.</li>
+  <li>Nếu hai việc sửa cùng một chỗ (chồng chéo), Claude dừng lại và cho bạn xem đúng những dòng bị chồng. Claude chỉ sửa khi bạn cho phép.</li>
+  <li>Sau khi gộp, Claude chạy lại bài kiểm tra của mọi việc đã gộp.</li>
+  <li>Claude không đẩy lên GitHub. Việc đó chỉ làm khi bạn yêu cầu riêng.</li>
+</ol>
+<p><strong>Dọn dẹp</strong> sau khi bạn đã xem kết quả: Claude trả người làm về, xóa phòng riêng kèm nhánh tạm của nó, và đóng hộp thư tạm. Orca cũng tự đóng cửa sổ người làm 2 phút sau khi xong (ô <em>Auto-close finished workers</em>).</p>
+
+<h2 id="loi">Lỗi thường gặp</h2>
+<table>
+  <tr><th>Điều bạn thấy</th><th>Vì sao</th><th>Cách xử lý</th></tr>
+  <tr><td>Không người làm nào khởi động</td><td>Ứng dụng Orca đang tắt</td><td>Mở Orca, rồi bảo Claude thử lại</td></tr>
+  <tr><td>Báo lỗi <code>no_active_sender_terminal</code></td><td>Claude quên mở hộp thư tạm trước khi giao việc</td><td>Claude tự mở hộp thư rồi chạy lại. Skill đã ghi bước này</td></tr>
+  <tr><td>Người làm xong mà báo cáo không về, lỗi <code>invalid_argument</code></td><td>Báo cáo dài bị gõ thẳng vào câu lệnh, PowerShell cắt sai</td><td>Đề luôn dặn người làm ghi báo cáo ra file rồi gửi file. Đã sửa và chạy thử thành công</td></tr>
+  <tr><td>Codex báo hết hạn mức</td><td>Gói Codex dùng hết hạn mức 5 giờ</td><td>Đăng xuất và đăng nhập tài khoản Codex khác, hoặc chờ hạn mức hồi lại</td></tr>
+  <tr><td>Việc B không tự chạy sau khi việc A xong</td><td>Orca chỉ đánh dấu B là "sẵn sàng", không tự khởi động B</td><td>Claude tự khởi động B, chạy ngay trong phòng của A để dùng code A vừa viết</td></tr>
+  <tr><td>Gộp bị chồng chéo</td><td>Hai việc sửa cùng một chỗ trong một file</td><td>Claude dừng, cho bạn xem dòng bị chồng, chờ bạn quyết</td></tr>
+  <tr><td>Một người làm chạy quá lâu</td><td>Orca không giới hạn thời gian từng người</td><td>Claude báo bạn. Chỉ dừng người đó khi bạn bảo dừng</td></tr>
+  <tr><td>Máy chậm hẳn</td><td>Chạy quá nhiều người làm cùng lúc</td><td>Bảo Claude giảm số người làm cùng lúc cho lần sau</td></tr>
+</table>
+
+<h2 id="kiem-chung">Đã kiểm chứng và chưa kiểm chứng</h2>
+<p>Các lần chạy thật đều làm trên một repo thử nghiệm nhỏ, ngày 28/11/2026.</p>
+<table>
+  <tr><th>Điều cần biết</th><th>Kết quả</th></tr>
+  <tr><td>Nhiều người làm Codex chạy song song, mỗi người một phòng</td><td>Đã chạy, đúng</td></tr>
+  <tr><td>Claude và Codex chạy cùng lúc</td><td>Đã chạy: cả đợt xong trong 79 giây, cả hai báo cáo đều về</td></tr>
+  <tr><td>Việc chỉ đọc không làm đổi repo</td><td>Đã so trước và sau, repo không đổi</td></tr>
+  <tr><td>Việc B chờ việc A</td><td>Đã chạy, B dùng được code của A</td></tr>
+  <tr><td>Gộp kết quả, kể cả khi bị chồng chéo</td><td>Đã chạy, sửa tay xong thì mọi bài kiểm tra đều qua</td></tr>
+  <tr><td>Orca nhận tên đầy đủ <code>claude-opus-5-5</code> và mức effort</td><td>Đã chạy, câu lệnh Orca mở Claude có đúng tên và mức</td></tr>
+  <tr><td>Một chat mới tự tìm thấy skill và làm theo</td><td>Đã thử, làm đúng</td></tr>
+  <tr><td>4 người làm cùng lúc, hoặc 10 việc xếp hàng</td><td class="no">Chưa kiểm chứng</td></tr>
+  <tr><td>Máy chịu được bao nhiêu người làm trước khi chậm</td><td class="no">Chưa kiểm chứng</td></tr>
+  <tr><td>Chạy trên repo thật (dd-shop)</td><td class="no">Chưa kiểm chứng</td></tr>
+  <tr><td>Người làm có tự thuê thêm người khác không</td><td class="no">Chưa kiểm chứng, chưa thấy xảy ra</td></tr>
+</table>
+<p>File skill nằm ở <code>D:\6_Ai\agent-home\skills\cli-workers\SKILL.md</code>. Mọi thay đổi đã lưu trong git của <code>agent-home</code>, chưa đẩy lên GitHub.</p>
+</main>
+</body>
+</html>
