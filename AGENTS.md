@@ -20,17 +20,27 @@ These rules apply only when the working folder is inside
 `D:\6_Ai\Vibe_Coding\Android\cursor\cole Meldin\Test\habit-tracker`,
 including every `.claude\worktrees\*` folder under it.
 
-- Before starting work, and before answering any question about the project's
-  status, decisions or history, read `PROJECT.md`, `DECISIONS.md` and
-  `PROGRESS.md` in
+- Memory folder (call it MEM):
   `D:\6_Ai\Vibe_Coding\Android\cursor\cole Meldin\Test\habit-tracker-memory`.
-  This shared memory comes before any tool-specific memory (for example
-  `~/.codex/memories` or Claude's auto-memory).
-- When a session changed something, add a new file
-  `HANDOFFS/YYYY-MM-DD_<agent>_<task>.md` there. Add a dated line to
-  `DECISIONS.md` (decision and reason) or `PROGRESS.md` when they change.
-  Commit those files in that repo and push.
-- Append only. Never overwrite or delete another agent's lines or files.
+  `MEM\INDEX.md` explains every file.
+- Your page is `MEM\TASKS\<worktree>.md`, where `<worktree>` is the name of the
+  `.claude\worktrees\` folder you work in (`chung` for the repo root).
+- Before starting work, and before answering any question about the project's
+  status, decisions or history, read `PROJECT.md`, `DECISIONS.md`,
+  `PROGRESS.md` and your page. This shared memory comes before any
+  tool-specific memory (for example `~/.codex/memories` or Claude's auto-memory).
+- Several agents may work at once, one per worktree. Edit in place only your own
+  page; create it from another page's front matter if it is missing, and keep
+  `cap_nhat` current. Re-read a file just before you write it.
+- `DECISIONS.md`, `PROGRESS.md` and `LESSONS.md`: append dated lines only.
+  `HANDOFFS\`: create a new file `YYYY-MM-DD_<agent>_<worktree>_<task>.md`.
+  Never edit or delete another agent's lines or files.
+- Cleaning up (removing old, wrong or duplicate lines) happens only when the
+  user asks. Move removed lines to `ARCHIVE\<file>-<YYYY-MM>.md`, never delete
+  them outright, and log the cleanup in `PROGRESS.md`.
+- When a session changed something, commit only the MEM files you changed
+  (explicit paths) and push. If git reports `index.lock` or a rejected push,
+  wait a few seconds, pull with rebase, and retry up to 3 times.
 - Never write API keys, passwords or tokens there; name the variable or file instead.
 
 ## Stale documentation
