@@ -14,6 +14,25 @@ Source of truth for Claude, Codex and Antigravity. Edit this file in
 - Put each skill folder directly in `skills/`. Do not nest skills in
   subfolders: Claude, Codex and Antigravity scan only one level deep.
 
+## Shared project memory (habit-tracker only)
+
+These rules apply only when the working folder is inside
+`D:\6_Ai\Vibe_Coding\Android\cursor\cole Meldin\Test\habit-tracker`,
+including every `.claude\worktrees\*` folder under it.
+
+- Before starting work, and before answering any question about the project's
+  status, decisions or history, read `PROJECT.md`, `DECISIONS.md` and
+  `PROGRESS.md` in
+  `D:\6_Ai\Vibe_Coding\Android\cursor\cole Meldin\Test\habit-tracker-memory`.
+  This shared memory comes before any tool-specific memory (for example
+  `~/.codex/memories` or Claude's auto-memory).
+- When a session changed something, add a new file
+  `HANDOFFS/YYYY-MM-DD_<agent>_<task>.md` there. Add a dated line to
+  `DECISIONS.md` (decision and reason) or `PROGRESS.md` when they change.
+  Commit those files in that repo and push.
+- Append only. Never overwrite or delete another agent's lines or files.
+- Never write API keys, passwords or tokens there; name the variable or file instead.
+
 ## Stale documentation
 
 When a repository's documentation and its existing code disagree, follow the conventions used in the existing code, and in your final reply point out each inconsistency you found between the documentation and the code.
