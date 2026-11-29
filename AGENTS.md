@@ -5,6 +5,15 @@ Source of truth for Claude, Codex and Antigravity. Edit this file in
 `codex/gpt-6.2.md` appended to its copy. Do not edit the installed copies in
 `~/.codex` or `~/.gemini`.
 
+## Skills in agent-home
+
+- When you add, remove, rename or change what a skill in
+  `D:\6_Ai\agent-home\skills` (or `vendor`) does, update
+  `docs\he-thong-skill.html` in the same commit: skill count, its row in the
+  group table, and any figure that names it.
+- Put each skill folder directly in `skills/`. Do not nest skills in
+  subfolders: Claude, Codex and Antigravity scan only one level deep.
+
 ## Stale documentation
 
 When a repository's documentation and its existing code disagree, follow the conventions used in the existing code, and in your final reply point out each inconsistency you found between the documentation and the code.
