@@ -40,7 +40,9 @@ including every `.claude\worktrees\*` folder under it.
   them outright, and log the cleanup in `PROGRESS.md`.
 - When a session changed something, commit only the MEM files you changed
   (explicit paths) and push. If git reports `index.lock` or a rejected push,
-  wait a few seconds, pull with rebase, and retry up to 3 times.
+  wait a few seconds, pull with rebase, and retry up to 3 times. If git is
+  blocked by your sandbox, leave the edited files in place and say so in your
+  reply.
 - Never write API keys, passwords or tokens there; name the variable or file instead.
 
 ## Stale documentation
