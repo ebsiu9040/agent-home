@@ -151,7 +151,7 @@
 <tr><td rowspan="7">Làm việc</td><td><code>cli-workers</code></td><td>Chỉ bạn gõ</td><td>Chia một việc lớn cho Claude và Codex làm cùng lúc qua Orca.</td></tr>
 <tr><td><code>deep-research</code></td><td>AI tự gọi được</td><td>Nghiên cứu một chủ đề rộng. Nhiều AI phụ tìm song song rồi gộp lại. Không dùng cho câu hỏi tra nhanh.</td></tr>
 <tr><td><code>frontend-design</code></td><td>AI tự gọi được</td><td>Làm trang web hoặc giao diện đẹp, không theo khuôn mẫu nhàm.</td></tr>
-<tr><td><code>interrogate</code></td><td>Chỉ bạn gõ</td><td>Soi lỗi một thay đổi hoặc bản thiết kế. Ba AI phụ cố phá nó, chỉ giữ lỗi chạy thử ra thật. Không tự sửa.</td></tr>
+<tr><td><code>interrogate</code></td><td>Chỉ bạn gõ</td><td>Soi lỗi một thay đổi hoặc bản thiết kế. Ba AI phụ của hai hãng (Claude và Codex Astra qua Orca) cố phá nó, chỉ giữ lỗi chạy thử ra thật. Không tự sửa.</td></tr>
 <tr><td><code>officecli</code></td><td>AI tự gọi được</td><td>Tạo, kiểm tra và sửa file Word, Excel, PowerPoint.</td></tr>
 <tr><td><code>unslop</code></td><td>Chỉ bạn gõ</td><td>Sửa một đoạn văn cho hết &quot;giọng AI&quot;. Luật viết cho tiếng Anh.</td></tr>
 <tr><td><code>writing-for-agents</code></td><td>AI tự gọi được</td><td>Viết hoặc sửa skill, AGENTS.md, CLAUDE.md cho AI đọc.</td></tr>
@@ -287,7 +287,7 @@
 </svg>
 <figcaption>teach đọc ba skill khác nằm cạnh nó</figcaption>
 </figure>
-<p>Có một chỗ vướng. Cả ba skill kia đều ở chế độ "chỉ bạn gõ", và khóa này chặn cả AI. Vì vậy <code>teach</code> không gọi chúng theo cách thường được. Cách giải là <code>teach</code> mở thẳng các file <code>../how/SKILL.md</code>, <code>../why/SKILL.md</code> và <code>../unslop/SKILL.md</code> ra đọc, như đọc tờ giấy nằm ngay cạnh. <code>show-me-your-work</code> cũng đọc <code>unslop</code> theo cách này.</p>
+<p>Có một chỗ vướng. Cả ba skill kia đều ở chế độ "chỉ bạn gõ", và khóa này chặn cả AI. Vì vậy <code>teach</code> không gọi chúng theo cách thường được. Cách giải là <code>teach</code> mở thẳng các file <code>../how/SKILL.md</code>, <code>../why/SKILL.md</code> và <code>../unslop/SKILL.md</code> ra đọc, như đọc tờ giấy nằm ngay cạnh. <code>show-me-your-work</code> cũng đọc <code>unslop</code> theo cách này. <code>interrogate</code> đọc <code>../cli-workers/SKILL.md</code> theo cách này để gọi AI phụ của Codex qua Orca.</p>
 
 <h2 id="sua">Thêm hoặc sửa skill</h2>
 <ol>
