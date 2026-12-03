@@ -1,43 +1,55 @@
 ---
 name: tiep-tuc
-description: Pick up habit-tracker work that a thread or session left unfinished, usually because a Claude account ran out of usage and the user moved to another account. Use when the user types /tiep-tuc, says "làm tiếp việc dở", "tiếp tục luồng cũ", "tài khoản cũ hết lượt", or a coordinator asks a thread to resume old work. Reads the shared notebook's auto handoffs; not for writing a new handoff (use handoff).
-argument-hint: "[tên worktree hoặc để trống]"
+description: Pick up habit-tracker work that a thread or session left unfinished, usually because a Claude account ran out of usage and the user moved to another account. Use when the user types /tiep-tuc, says "làm tiếp việc dở", "tiếp tục luồng cũ", "tài khoản cũ hết lượt", or a coordinator asks a thread to resume old work. Also use for "để đó số N" / "đang làm số N". Reads the shared notebook's auto handoffs; not for writing a new handoff (use handoff).
+argument-hint: "[số trong danh sách, hoặc để trống để xem danh sách]"
 ---
 
 # Tiếp tục việc dở
 
 A hook saves every habit-tracker thread into the shared notebook when it stops, even when the
-account is out of usage. This skill reads those saves and continues the work.
+account is out of usage. This skill lists that saved work and continues the item the user picks.
 
 Paths:
-- Tool: `D:\6_Ai\Vibe_Coding\0Test\TumLum\39_Claude_Project_Handoff\luu_tien_do.py`
+- Tool: `D:\6_Ai\Vibe_Coding\0Test\TumLum\39_Claude_Project_Handoff\luu_tien_do.py` (call it TOOL)
 - Notebook (MEM): `D:\6_Ai\Vibe_Coding\Android\cursor\cole Meldin\Test\habit-tracker-memory`
 
-## Steps
+Run TOOL with `python -X utf8` and a limit of 170 seconds (`timeout 170 ...`).
 
-1. Catch anything the hook missed. Run it in the background or with a 170-second limit:
-   `timeout 170 python -X utf8 "<Tool>" luu-ngay 48`
-   If it fails or times out, note it and go on; the notebook still has the earlier saves.
-2. Read `MEM\PROJECT-MEMORY.md` (rules of the old Claude Project), then `MEM\DANG-DO.md`.
-   Also follow the shared-memory rules in AGENTS.md (PROJECT, DECISIONS, PROGRESS, your TASKS page).
-3. Choose the work:
-   - If the user named a worktree, take its newest file in `MEM\HANDOFFS\auto\`.
-   - If exactly one item is under "Dừng vì hết lượt", take it.
-   - Otherwise list the items under "Dừng vì hết lượt" and "Đang dở" as a., b., c. with their
-     next step, and ask which one. Do not guess between two real candidates.
-4. Read the chosen handoff file. It has the coordinator's brief, what the user said, the last
-   checklist, the last reply, edited files, and git state. Trust git over the file when they differ:
-   run `git status` and `git log -5` in its folder.
-5. If a detail is missing, open the raw transcript named under "Nhật ký gốc". It can be many MB:
-   search it (`rtk grep`) or read only its last lines. Never copy secrets from it.
-6. Work in the handoff's folder (`Thư mục`). Post a new checklist: the old ✓ lines stay ✓, and
-   the ✱ and ○ lines become the steps you do now. Tell the user in one line which old work you
-   picked up and from which step.
+## A. No number given: show the list and stop
+
+1. Catch anything the hook missed: `TOOL luu-ngay 48`. If it fails or times out, say so and go on.
+2. Run `TOOL danh-sach`. It prints the numbered list that `MEM\DANG-DO.md` shows, in this order:
+   cut off by the usage limit, active recently, parked, then non-Project sessions.
+3. Show the user every item of the first three groups, with: number, the original thread name,
+   the group label, the last status line, steps done, the next step. Mention how many items the
+   fourth group has. Never pick an item yourself, even if only one was cut off.
+4. Ask the user to reply with a number. End the turn.
+
+## B. A number (or thread name) given: continue that item
+
+1. Run `TOOL nhan <số> "<tên luồng này>"`. It marks the old item as taken over and prints its
+   handoff file. If it says several items match, show them and ask for the number.
+2. Rename this thread to the original thread name exactly (the `viec` field of the handoff), so
+   the user finds it under the same name.
+3. Read `MEM\PROJECT-MEMORY.md`, then the handoff file. It holds the coordinator's brief, what the
+   user said, the last checklist, the last reply, edited files and git state. Also follow the
+   shared-memory rules in AGENTS.md (PROJECT, DECISIONS, PROGRESS, your TASKS page).
+4. Trust git over the file when they differ: run `git status` and `git log -5` in its folder.
+5. If a detail is missing, search the raw transcript named under "Nhật ký gốc" (`rtk grep`), or read
+   only its last lines. It can be many MB. Never copy secrets from it.
+6. Work in the handoff's folder. Post a checklist: old ✓ lines stay ✓, the ✱ and ○ lines become
+   the steps you do now. Tell the user in one line which step you resume from.
 7. Continue the remaining steps under the normal project rules.
+
+## C. The user corrects a group
+
+"để đó số N" runs `TOOL danh-dau N de-do`; "đang làm số N" runs `TOOL danh-dau N dang-lam`;
+"bỏ đánh dấu số N" runs `TOOL danh-dau N bo`. Then show the new list (step A.2-A.3).
 
 ## Notes
 
-- Several old items may belong to one task; the newest `cap_nhat` wins.
-- An item marked "xong" needs nothing unless the user asks.
-- The old Project's coordinator chat is not on this machine. What it decided reaches the notebook
+- Each old item should continue in its own new thread. One thread resumes one item.
+- Thread names come from `MEM\THREADS.md` (thread id to name). If an item shows a raw first
+  message instead of a name, its thread is missing there; add the row if you know the name.
+- The old Project's coordinator chat is not on this machine. Its decisions reach the notebook
   only through `PROJECT-MEMORY.md`, `DECISIONS.md` and the coordinator briefs in the handoffs.
