@@ -29,6 +29,8 @@ Run TOOL with `python -X utf8` and a limit of 170 seconds (`timeout 170 ...`).
 
 1. Run `TOOL nhan <số> "<tên luồng này>"`. It marks the old item as taken over and prints its
    handoff file. If it says several items match, show them and ask for the number.
+   The window's "Làm tiếp việc này" button copies `/tiep-tuc <file name> "<original thread name>"`:
+   use only the file name (first word) as the key; the quoted name is the title for step 2.
 2. Rename this thread to the original thread name exactly (the `viec` field of the handoff), so
    the user finds it under the same name.
 3. Read `MEM\PROJECT-MEMORY.md`, then the handoff file. It holds the coordinator's brief, what the
