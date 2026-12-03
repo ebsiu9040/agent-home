@@ -42,7 +42,7 @@
 <body>
 <main>
 <h1>Hệ thống skill trong agent-home</h1>
-<div class="meta">Cập nhật 30/11/2026 · 19 skill trong <code>D:\6_Ai\agent-home\skills</code> · 7 skill Obsidian trong <code>vendor</code></div>
+<div class="meta">Cập nhật 03/12/2026 · 20 skill trong <code>D:\6_Ai\agent-home\skills</code> · 7 skill Obsidian trong <code>vendor</code></div>
 
 <nav>
 <strong>Mục lục</strong>
@@ -65,13 +65,13 @@
 <p>Nhờ skill, AI làm một việc giống nhau mỗi lần. Bạn không phải dặn lại từ đầu trong mỗi cuộc chat.</p>
 
 <h2 id="mot-cho">Một chỗ cất, ba công cụ dùng</h2>
-<p>Bạn dùng ba AI: Claude, Codex và Antigravity. Cả 19 skill chỉ nằm ở một chỗ là <code>agent-home\skills</code>. Không công cụ nào giữ bản sao riêng. Ta dựng hệ thống lên từng bước.</p>
+<p>Bạn dùng ba AI: Claude, Codex và Antigravity. Cả 20 skill chỉ nằm ở một chỗ là <code>agent-home\skills</code>. Không công cụ nào giữ bản sao riêng. Ta dựng hệ thống lên từng bước.</p>
 <figure>
 <svg viewBox="0 0 740 260" width="740" height="260" role="img" aria-label="Bước 1: một thư mục, Claude trỏ tới nó" font-size="13" font-family="Segoe UI, system-ui, sans-serif">
   <defs><marker id="a11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
   <rect x="20" y="90" width="230" height="70" rx="8" fill="var(--accent-tint)" stroke="var(--line)"/>
   <text x="135.0" y="120.0" text-anchor="middle" fill="var(--text)" font-weight="600">agent-home\skills</text>
-  <text x="135.0" y="138.0" text-anchor="middle" fill="var(--muted)">19 skill, bản thật duy nhất</text>
+  <text x="135.0" y="138.0" text-anchor="middle" fill="var(--muted)">20 skill, bản thật duy nhất</text>
   <rect x="480" y="20" width="240" height="60" rx="8" fill="var(--head-bg)" stroke="var(--line)"/>
   <text x="600.0" y="45.0" text-anchor="middle" fill="var(--text)" font-weight="600">Claude</text>
   <text x="600.0" y="63.0" text-anchor="middle" fill="var(--muted)">~\.claude\skills</text>
@@ -86,7 +86,7 @@
   <defs><marker id="a12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
   <rect x="20" y="90" width="230" height="70" rx="8" fill="var(--accent-tint)" stroke="var(--line)"/>
   <text x="135.0" y="120.0" text-anchor="middle" fill="var(--text)" font-weight="600">agent-home\skills</text>
-  <text x="135.0" y="138.0" text-anchor="middle" fill="var(--muted)">19 skill, bản thật duy nhất</text>
+  <text x="135.0" y="138.0" text-anchor="middle" fill="var(--muted)">20 skill, bản thật duy nhất</text>
   <rect x="480" y="20" width="240" height="60" rx="8" fill="var(--head-bg)" stroke="var(--line)"/>
   <text x="600.0" y="45.0" text-anchor="middle" fill="var(--text)" font-weight="600">Claude</text>
   <text x="600.0" y="63.0" text-anchor="middle" fill="var(--muted)">~\.claude\skills</text>
@@ -106,7 +106,7 @@
   <defs><marker id="a13" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
   <rect x="20" y="90" width="230" height="70" rx="8" fill="var(--accent-tint)" stroke="var(--line)"/>
   <text x="135.0" y="120.0" text-anchor="middle" fill="var(--text)" font-weight="600">agent-home\skills</text>
-  <text x="135.0" y="138.0" text-anchor="middle" fill="var(--muted)">19 skill, bản thật duy nhất</text>
+  <text x="135.0" y="138.0" text-anchor="middle" fill="var(--muted)">20 skill, bản thật duy nhất</text>
   <rect x="480" y="20" width="240" height="60" rx="8" fill="var(--head-bg)" stroke="var(--line)"/>
   <text x="600.0" y="45.0" text-anchor="middle" fill="var(--text)" font-weight="600">Claude</text>
   <text x="600.0" y="63.0" text-anchor="middle" fill="var(--muted)">~\.claude\skills</text>
@@ -130,7 +130,7 @@
 <h2 id="khoa">Ai được chạy skill</h2>
 <p>Mỗi skill có một trong hai chế độ:</p>
 <ul>
-  <li><strong>AI tự gọi được</strong>: AI đọc mô tả của skill. Khi việc bạn nhờ khớp với mô tả, AI tự mở skill ra dùng. Có 7 skill như vậy.</li>
+  <li><strong>AI tự gọi được</strong>: AI đọc mô tả của skill. Khi việc bạn nhờ khớp với mô tả, AI tự mở skill ra dùng. Có 8 skill như vậy.</li>
   <li><strong>Chỉ bạn gõ</strong>: file có dòng <code>disable-model-invocation: true</code>. AI không bao giờ tự chạy skill này. Nó chỉ chạy khi bạn gõ <code>/tên-skill</code>. Có 12 skill như vậy.</li>
 </ul>
 <p>Vì sao cần khóa? Một số skill tốn công, ví dụ <code>cli-workers</code> mở nhiều AI chạy cùng lúc. Một số skill đổi cách AI trả lời, ví dụ <code>bro</code>. Bạn không muốn AI tự bật chúng lúc bạn không cần.</p>
@@ -155,11 +155,12 @@
 <tr><td><code>officecli</code></td><td>AI tự gọi được</td><td>Tạo, kiểm tra và sửa file Word, Excel, PowerPoint.</td></tr>
 <tr><td><code>unslop</code></td><td>Chỉ bạn gõ</td><td>Sửa một đoạn văn cho hết &quot;giọng AI&quot;. Luật viết cho tiếng Anh.</td></tr>
 <tr><td><code>writing-for-agents</code></td><td>AI tự gọi được</td><td>Viết hoặc sửa skill, AGENTS.md, CLAUDE.md cho AI đọc.</td></tr>
-<tr><td rowspan="3">Bàn giao và nhìn lại</td><td><code>handoff</code></td><td>Chỉ bạn gõ</td><td>Chat quá dài hoặc đổi phiên. AI viết tờ bàn giao cho phiên mới.</td></tr>
+<tr><td rowspan="4">Bàn giao và nhìn lại</td><td><code>handoff</code></td><td>Chỉ bạn gõ</td><td>Chat quá dài hoặc đổi phiên. AI viết tờ bàn giao cho phiên mới.</td></tr>
+<tr><td><code>tiep-tuc</code></td><td>AI tự gọi được</td><td>Tài khoản cũ hết lượt, bạn sang tài khoản mới. AI đọc sổ chung, tìm luồng đang dở và làm tiếp từ bước còn lại.</td></tr>
 <tr><td><code>retro</code></td><td>Chỉ bạn gõ</td><td>Sau một phiên làm việc. AI tìm cách sửa môi trường để lần sau làm tốt hơn.</td></tr>
 <tr><td><code>bang-chung</code></td><td>AI tự gọi được</td><td>Trình bày quyết định, mỗi ý kèm bằng chứng kiểm tra được.</td></tr>
 </table>
-<p class="muted">Ngoài 19 skill này và 7 skill Obsidian, máy bạn còn có <code>orca-cli</code> và <code>orchestration</code>. Hai skill đó do Orca tự cài và tự cập nhật, nên không nằm trong agent-home. <code>cli-workers</code> dựa vào chúng.</p>
+<p class="muted">Ngoài 20 skill này và 7 skill Obsidian, máy bạn còn có <code>orca-cli</code> và <code>orchestration</code>. Hai skill đó do Orca tự cài và tự cập nhật, nên không nằm trong agent-home. <code>cli-workers</code> dựa vào chúng.</p>
 
 <h2 id="obsidian">Skill Obsidian (để riêng trong vendor)</h2>
 <p>7 skill này do Obsidian viết (kho <code>obsidianmd/obsidian-skills</code>, giấy phép MIT). Chúng dạy AI làm việc với sổ ghi chú Obsidian, ví dụ sổ chung <code>habit-tracker-memory</code>. Tất cả đều cho AI tự gọi được.</p>
@@ -255,13 +256,13 @@
   <text x="625.0" y="144.0" text-anchor="middle" fill="var(--text)" font-weight="600">retro</text>
   <text x="625.0" y="162.0" text-anchor="middle" fill="var(--muted)">rút kinh nghiệm</text>
   <rect x="520" y="195" width="210" height="58" rx="8" fill="var(--head-bg)" stroke="var(--line)"/>
-  <text x="625.0" y="219.0" text-anchor="middle" fill="var(--text)" font-weight="600">handoff</text>
-  <text x="625.0" y="237.0" text-anchor="middle" fill="var(--muted)">bàn giao cho phiên mới</text>
+  <text x="625.0" y="219.0" text-anchor="middle" fill="var(--text)" font-weight="600">handoff / tiep-tuc</text>
+  <text x="625.0" y="237.0" text-anchor="middle" fill="var(--muted)">bàn giao và làm tiếp</text>
   <path d="M482 149L518 149" stroke="var(--line)" stroke-width="1.5" fill="none" marker-end="url(#a23)"/>
 </svg>
 <figcaption>Bước 3: sau khi làm, kể lại, rút kinh nghiệm, bàn giao</figcaption>
 </figure>
-<p>Sau khi làm, mục tiêu là <strong>bạn nắm được kết quả</strong>. <code>ketchup</code> và <code>bro</code> kể lại bằng lời dễ hiểu. <code>retro</code> tìm cách cho lần sau làm tốt hơn. <code>handoff</code> viết tờ bàn giao khi cần mở phiên mới.</p>
+<p>Sau khi làm, mục tiêu là <strong>bạn nắm được kết quả</strong>. <code>ketchup</code> và <code>bro</code> kể lại bằng lời dễ hiểu. <code>retro</code> tìm cách cho lần sau làm tốt hơn. <code>handoff</code> viết tờ bàn giao khi cần mở phiên mới. <code>tiep-tuc</code> đọc tờ bàn giao tự động và làm tiếp khi bạn đổi tài khoản.</p>
 
 <h2 id="teach">Skill dùng skill: trường hợp teach</h2>
 <p><code>teach</code> không tự đào bới. Nó dùng <code>how</code> để biết phần việc chạy thế nào, dùng <code>why</code> để biết vì sao, rồi viết theo luật của <code>unslop</code> cho rõ ràng.</p>
