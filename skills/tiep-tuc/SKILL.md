@@ -46,6 +46,14 @@ Run TOOL with `python -X utf8` and a limit of 170 seconds (`timeout 170 ...`).
 "để đó số N" runs `TOOL danh-dau N de-do`; "đang làm số N" runs `TOOL danh-dau N dang-lam`;
 "bỏ đánh dấu số N" runs `TOOL danh-dau N bo`. Then show the new list (step A.2-A.3).
 
+## D. The user wants a shorter list
+
+"ẩn số 3 5", "xoá số 3" or "dọn" means hide, never delete: run `TOOL an 3 5`. `TOOL an de-do` hides the
+whole parked group, `TOOL an phien-khac` the non-Project sessions, `TOOL don 30` everything older than
+30 days. Hidden files move to `MEM\ARCHIVE\handoffs-auto\` and stay out of the list until the thread
+is used again. "hiện lại <tên>" runs `TOOL hien <tên>`. The hook already puts away 30-day-old
+items once a day. Then show the new list (step A.2-A.3).
+
 ## Notes
 
 - Each old item should continue in its own new thread. One thread resumes one item.
